@@ -80,21 +80,30 @@ src/
 server/index.js    Express server and the contact form
 scripts/
   prerender.mjs    writes the server-rendered HTML and precompresses files
-  make-paintings.sh  upscales the source paintings to 2560px
+  remove-watermark.mjs  removes the Gemini sparkle from the source paintings
+  make-paintings.sh  builds every season image (desktop, phone, 2560px, share image)
   make-masks.mjs   builds the tree masks the animations hide behind
 ```
 
 ### Changing the paintings
 
-Put the five source images in the folder above this one, named as listed at the top of `scripts/make-paintings.sh` (or point `SRC` at another folder), then:
+The source paintings live outside the repo, in `../paintings/` as `monsoon.png`, `green.png`, `flowering.png`, `ripe.png` and `harvest.png` (set `SRC` to use another folder).
+
+New paintings from Gemini carry its sparkle watermark in the bottom-right corner. Remove it first; the script works out the sparkle's exact shape and opacity from the images and undoes the blend, so the painting underneath is kept:
+
+```bash
+node scripts/remove-watermark.mjs ../paintings monsoon=new-monsoon.png green=new-green.png flowering=new-flowering.png ripe=new-ripe.png harvest=new-harvest.png
+```
+
+Then rebuild the site images and tree masks:
 
 ```bash
 ./scripts/make-paintings.sh
 node scripts/make-masks.mjs
 ```
 
-Both need `ffmpeg`.
+All three need `ffmpeg`.
 
 ## Credits
 
-The season paintings were generated with Google Gemini and then upscaled and masked for the site. Code by Rajan Kumar, with help from Claude.
+The season paintings were generated with Google Gemini, then cleaned of its watermark, upscaled and masked for the site. Code by Rajan Kumar, with help from Claude.
