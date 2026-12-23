@@ -15,7 +15,7 @@ void main(){
 const frag = /* glsl */ `
 precision highp float;
 varying vec2 vUv; varying vec2 vS;
-uniform sampler2D uMap, uWind; uniform float uOn, uGone, uTime; uniform vec2 uAsp; uniform vec3 uInk;
+uniform sampler2D uMap, uWind; uniform float uGone, uTime; uniform vec2 uAsp; uniform vec3 uInk;
 ${NOISE}
 void main(){
   float up = vUv.y;
@@ -26,7 +26,7 @@ void main(){
   // carried off to the right when the camera walks through
   float gone = smoothstep(n - .12, n + .12, uGone * 1.24 - .12);
   vec2 uv = vUv - vec2(sway / uAsp.x + gone * (.05 + n * .1) / uAsp.x * 6., -w.y * .04 * up + gone * .06 * n);
-  float a = texture2D(uMap, uv).a * (1. - gone) * uOn;
+  float a = texture2D(uMap, uv).a * (1. - gone);
   if (a < .004) discard;
   vec3 c = uInk * mix(.86, 1.03, smoothstep(0., .55, up));
   gl_FragColor = vec4(c, a);
@@ -34,7 +34,6 @@ void main(){
 
 export function createTitle(scene, lens, wind, h1, { look, dpr }) {
   let lines = [];
-  let on = 0;
 
   function clear() {
     for (const l of lines) {
@@ -74,7 +73,7 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
       const asc = m.fontBoundingBoxAscent;
       const desc = m.fontBoundingBoxDescent;
       const cap = m.actualBoundingBoxAscent;
-      const base = row.top - stick.top + (row.height * asc) / (asc + desc); // CSS pixels from the top of the hero
+      const base = row.top - stick.top + (row.height + asc - desc) / 2; // CSS pixels from the top of the hero
       const padX = size * 0.22;
       const top = cap * 1.16;
       const w = row.right - row.left + padX * 2;
@@ -108,7 +107,7 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
         transparent: true,
         depthWrite: false,
         uniforms: {
-          uMap: { value: tex }, uWind: { value: wind.texture }, uOn: { value: 0 }, uGone: { value: 0 }, uTime: { value: 0 },
+          uMap: { value: tex }, uWind: { value: wind.texture }, uGone: { value: 0 }, uTime: { value: 0 },
           uAsp: { value: new Vector2(width / height, 1) }, uInk: { value: new Vector3(0.992, 0.988, 0.965) },
         },
       });
@@ -131,18 +130,16 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
     },
     // returns the nearest line's place for the water reflection, and how far it has dissolved
     // left: 1 once the page has scrolled on to the introduction, so the name never comes back later
-    step(dt, t, travel, show, left) {
-      on += (show - on) * (1 - Math.exp(-dt * 3));
+    step(t, travel, left) {
       let front = null;
       for (const l of lines) {
         const z = l.dist - travel;
         const gone = Math.min(1, Math.max(0, (4.6 - z) / 3, left));
-        l.mesh.visible = z > 0.8 && gone < 1 && on > 0.003;
+        l.mesh.visible = z > 0.8 && gone < 1;
         l.mesh.position.set(l.left + l.width / 2, l.lift + l.height / 2, -z);
-        l.mat.uniforms.uOn.value = on;
         l.mat.uniforms.uGone.value = gone;
         l.mat.uniforms.uTime.value = t;
-        if (l.mesh.visible) front = { tex: l.tex, left: l.left, dist: z, width: l.width, height: l.height, on: on * (1 - gone), gone };
+        if (l.mesh.visible) front = { tex: l.tex, left: l.left, dist: z, width: l.width, height: l.height, on: 1 - gone, gone };
       }
       return front;
     },

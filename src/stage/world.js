@@ -287,7 +287,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     mixU.uTint.value.set(tint[0] / 255, tint[1] / 255, tint[2] / 255);
 
     // things in the field
-    const front = title ? title.step(still ? 9 : dt, t, trav, live ? 1 : 0, clamp((y / H - 0.75) / 0.5, 0, 1)) : null;
+    const front = title ? title.step(t, trav, clamp((y / H - 0.75) / 0.5, 0, 1)) : null;
     const G = field.ground;
     G.uTitleOn.value = front ? front.on : 0;
     if (front) {
@@ -375,8 +375,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     building = setTimeout(buildTitle, 120);
   });
 
-  resize();
-  (async () => {
+  async function begin() {
     try {
       const style = h1 && getComputedStyle(h1);
       const dongleParts = import('./dongle3d');
@@ -415,7 +414,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
       stop();
       onFail();
     }
-  })();
+  }
 
   // draw everything once before the curtain goes up, so nothing hitches when it first comes into view
   function rehearse(scene, camera, target) {
@@ -451,5 +450,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
   }
   if (import.meta.env.DEV) window.__world = { renderer, lens, field, wind, get level() { return level; }, set level(v) { level = v; resize(); } };
   store.wind = wind;
+  resize();
+  begin();
   return stop;
 }

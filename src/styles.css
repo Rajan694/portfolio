@@ -545,7 +545,7 @@ dialog[open] ~ .cursor {
   transform: translateY(-86%);
 }
 .gl .hero__name {
-  transition: color 0.9s;
+  transition: color 0.5s 0.6s; /* the letters in the field are fully there before these go */
   color: transparent;
 }
 .hero__foot {
