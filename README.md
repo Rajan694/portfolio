@@ -19,8 +19,9 @@ Things to try:
 - Sweep the cursor over the rice, the letters or the hanging screenshots.
 - Click anywhere for a gust.
 - Drag the dongle to turn it.
-- Turn on the sound. Wind, rain and crickets are made in the browser, so there are no audio files.
-- Press pause to hold everything still.
+- Click the logo to open the sidebar, with the sections, sound and a pause button.
+- Turn the sound on. Wind, rain and crickets are made in the browser, so there are no audio files.
+- Pause the motion to hold everything still.
 
 ## Built with
 
@@ -28,7 +29,7 @@ Things to try:
 - **three.js** and custom shaders for the field: instanced rice plants in front of a painted distance, water, mist, cloth, and the dongle model
 - A small **fluid simulation** for the wind, which the rice, letters, cloth, leaves and kite all read
 - **GSAP ScrollTrigger** and **Lenis** for scroll-driven motion
-- **Motion** (Framer Motion) for the menu, dialogs and buttons
+- **Motion** (Framer Motion) for the text reveals, dialogs and buttons
 - **Express** to serve the site (with precompressed Brotli and gzip) and the contact form, which sends mail through [Resend](https://resend.com)
 
 ### Kept fast, and kept usable

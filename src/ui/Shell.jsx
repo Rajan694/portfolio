@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence } from 'motion/react';
-import * as m from 'motion/react-m';
 import { listen, store } from '../store';
 import { SEASONS } from '../seasons';
 import { LINKS } from '../data';
@@ -12,6 +10,12 @@ const NAV = [
   ['#about', 'About'],
   ['#contact', 'Contact'],
 ];
+const PAGES = [['#top', 'Home'], ...NAV];
+const AWAY = [
+  ['Resume (PDF)', LINKS.resume],
+  ['GitHub', LINKS.github],
+  ['LinkedIn', LINKS.linkedin],
+].filter(([, href]) => href);
 
 export const go = (e, href) => {
   e.preventDefault();
@@ -19,27 +23,13 @@ export const go = (e, href) => {
   history.replaceState(null, '', href);
 };
 
-function SeasonChip() {
+function SeasonName() {
   const [i, setI] = useState(0);
   useEffect(() => listen((type, v) => type === 'season' && setI(v)), []);
-  return (
-    <span className="chip" aria-hidden="true">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <m.span
-          key={i}
-          initial={{ y: '110%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-110%', opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {SEASONS[i].name}
-        </m.span>
-      </AnimatePresence>
-    </span>
-  );
+  return <p className="side__season">{SEASONS[i].name}</p>;
 }
 
-function StillButton() {
+function MotionButton() {
   const [still, setStill] = useState(false);
   useEffect(() => {
     const v = localStorage.getItem('still') === '1';
@@ -53,11 +43,11 @@ function StillButton() {
     setStill(v);
   };
   return (
-    <button className="round" type="button" aria-pressed={still} onClick={toggle} title={still ? 'Let the wind blow again' : 'Pause the wind and rain'}>
+    <button className="side__set" type="button" onClick={toggle}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         {still ? <path d="M5 3.5v9l7-4.5z" fill="currentColor" /> : <path d="M5.5 4v8M10.5 4v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
       </svg>
-      <span className="sr-only">Pause the background animation</span>
+      {still ? 'Resume motion' : 'Pause motion'}
     </button>
   );
 }
@@ -71,80 +61,103 @@ function SoundButton() {
     setSound(v);
   };
   return (
-    <button className="round" type="button" aria-pressed={on} onClick={toggle} title={on ? 'Mute the field' : 'Hear the wind and rain'}>
+    <button className="side__set" type="button" onClick={toggle}>
       <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M2.5 6.2v3.6h2.3l3.2 2.7v-9L4.8 6.2z" fill="currentColor" />
         {on ? <path d="M10.5 5.8a3 3 0 010 4.4M12.4 4a5.6 5.6 0 010 8" /> : <path d="M11 6.3l3 3.4M14 6.3l-3 3.4" />}
       </svg>
-      <span className="sr-only">Sound of wind and rain</span>
+      {on ? 'Turn sound off' : 'Turn sound on'}
     </button>
   );
 }
 
-function Menu() {
-  const ref = useRef();
-  const show = (on) => {
-    lockScroll(on);
-    if (on) ref.current.showModal();
-    else ref.current.close();
-  };
-  return (
-    <>
-      <button className="menu-btn" type="button" onClick={() => show(true)} aria-haspopup="dialog">
-        Menu
-      </button>
-      <dialog className="menu" ref={ref} aria-label="Menu" onClose={() => lockScroll(false)}>
-        <button className="menu-btn" type="button" onClick={() => show(false)}>
-          Close
-        </button>
-        <nav aria-label="Sections">
-          {NAV.map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              onClick={(e) => {
-                show(false);
-                go(e, href);
-              }}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-        {LINKS.resume ? (
-          <a className="link" href={LINKS.resume} target="_blank" rel="noopener">
-            Resume (PDF)
-          </a>
-        ) : null}
-      </dialog>
-    </>
-  );
-}
-
+/* The logo in the corner, and the sidebar it opens. The sidebar's close button sits exactly where the logo was. */
 export function Nav() {
+  const side = useRef();
+  const timer = useRef();
+  const [open, setOpen] = useState(false);
+  const [here, setHere] = useState('#top');
+
+  const show = () => {
+    const d = side.current;
+    clearTimeout(timer.current);
+    const passed = PAGES.filter(([id]) => document.querySelector(id).getBoundingClientRect().top <= window.innerHeight / 2);
+    setHere(passed.at(-1)?.[0] || '#top');
+    if (!d.open) d.showModal();
+    lockScroll(true);
+    void d.offsetWidth; // lay it out closed first, so it slides in from there
+    setOpen(true);
+  };
+  const hide = () => {
+    setOpen(false);
+    lockScroll(false);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => side.current?.close(), store.reduced ? 0 : 420);
+  };
+
   return (
     <header className="nav">
-      <a className="nav__brand" href="#top" onClick={(e) => go(e, '#top')} aria-label="Rajan Kumar, back to the top">
-        <img src="/images/rk-logo-68.webp" alt="" width="36" height="36" decoding="async" />
-      </a>
-      <div className="nav__pill">
-        <SeasonChip />
-        <nav className="nav__links" aria-label="Sections">
-          {NAV.map(([href, label]) => (
-            <a key={href} href={href} onClick={(e) => go(e, href)}>
-              {label}
-            </a>
-          ))}
-          {LINKS.resume ? (
-            <a href={LINKS.resume} target="_blank" rel="noopener">
-              Resume
-            </a>
-          ) : null}
-        </nav>
-        <SoundButton />
-        <StillButton />
-        <Menu />
-      </div>
+      <button className="logo" type="button" onClick={show} aria-haspopup="dialog" data-magnet>
+        <span>Menu</span>
+        <img src="/images/rk-logo-144.webp" alt="" width="116" height="144" decoding="async" />
+      </button>
+      <dialog
+        ref={side}
+        className={open ? 'side is-in' : 'side'}
+        aria-label="Menu"
+        onCancel={(e) => {
+          e.preventDefault();
+          hide();
+        }}
+        onClose={() => {
+          setOpen(false);
+          lockScroll(false);
+        }}
+        onClick={(e) => e.target === side.current && hide()}
+      >
+        <div className="side__panel" data-lenis-prevent>
+          <button className="side__close" type="button" onClick={hide} aria-label="Close the menu">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+          <SeasonName />
+          <nav aria-label="Sections">
+            <ul>
+              {PAGES.map(([href, label], i) => (
+                <li key={href} style={{ '--i': i }}>
+                  <a
+                    href={href}
+                    aria-current={here === href ? 'location' : undefined}
+                    onClick={(e) => {
+                      hide();
+                      go(e, href);
+                    }}
+                  >
+                    {label}
+                    <svg viewBox="0 0 30 16" aria-hidden="true">
+                      <path d="M0 13C8 14 20 11 30 1 18 1 6 5 0 13z" />
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="side__foot">
+            <div className="side__sets">
+              <SoundButton />
+              <MotionButton />
+            </div>
+            <p className="side__away">
+              {AWAY.map(([label, href]) => (
+                <a key={label} className="link" href={href} target="_blank" rel="noopener">
+                  {label}
+                </a>
+              ))}
+            </p>
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }

@@ -235,124 +235,231 @@ button {
   opacity: 0;
 }
 
-/* ---------- navigation ---------- */
+/* ---------- the logo and its sidebar ---------- */
 
 .nav {
+  --gap: clamp(12px, 2.4vw, 32px);
+  --logo: clamp(56px, 5vw, 68px);
   position: fixed;
-  inset: 0 0 auto;
+  top: var(--gap);
+  right: var(--gap);
   z-index: 20;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px clamp(16px, 2.4vw, 36px);
+}
+.logo,
+.side__close {
+  display: grid;
+  place-items: center;
+  width: var(--logo);
+  height: var(--logo);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.logo {
+  position: relative;
+  background: rgb(255 255 255 / 0.88);
+}
+.logo img {
+  width: auto;
+  height: 68%;
+  transition: transform 0.7s var(--ease);
+}
+.logo:hover img {
+  transform: rotate(-8deg) scale(1.08);
+}
+.logo span,
+.stalk a span {
+  position: absolute;
+  padding: 3px 12px 5px;
+  border-radius: 999px;
+  background: rgb(var(--tint));
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateX(8px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--ease);
   pointer-events: none;
 }
-.nav > * {
-  pointer-events: auto;
+.logo span {
+  right: calc(100% + 10px);
 }
-.nav__brand {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: rgb(var(--tint) / 0.86);
+.logo:hover span,
+.logo:focus-visible span,
+.stalk a:hover span,
+.stalk a:focus-visible span {
+  opacity: 1;
+  transform: none;
 }
-.nav__pill {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px 4px 20px;
-  border-radius: 999px;
-  background: rgb(var(--tint) / 0.94);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 550;
-}
-.nav__links {
-  display: flex;
-}
-.nav__links a {
-  padding: 9px 13px;
-  border-radius: 999px;
-  text-decoration: none;
-  transition: background-color 0.3s;
-}
-.nav__links a:hover {
-  background: rgb(var(--accent) / 0.14);
-}
-.chip {
-  position: relative;
-  display: inline-block;
-  min-width: 5.6em;
-  height: 1.5em;
-  overflow: hidden;
-  color: rgb(var(--accent));
-  font-weight: 700;
-}
-.chip span {
-  position: absolute;
-  left: 0;
-  white-space: nowrap;
-}
-.round {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  transition: background-color 0.3s;
-}
-.round:hover {
-  background: rgb(var(--accent) / 0.14);
-}
-.round svg {
-  width: 19px;
-  height: 19px;
-}
-.menu-btn {
-  display: none;
-  min-height: 44px;
-  padding: 0 16px 1px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-}
-.menu {
-  width: 100vw;
+
+.side {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(460px, 86vw);
+  height: 100vh;
   height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 22px 20px 32px;
+  padding: 0;
   border: 0;
-  background: rgb(var(--tint));
+  background: transparent;
   color: var(--ink);
+  overflow: visible;
 }
-.menu[open] {
+.side::backdrop {
+  background: rgb(12 16 14 / 0);
+  transition: background-color 0.42s;
+}
+.side.is-in::backdrop {
+  background: rgb(12 16 14 / 0.38);
+}
+.side__panel {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  height: 100%;
+  padding: var(--gap) clamp(26px, 3.4vw, 48px) 30px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: rgb(var(--tint));
+  transform: translateX(102%);
+  transition: transform 0.42s cubic-bezier(0.5, 0, 0.75, 0.4);
 }
-.menu nav {
-  display: grid;
-  width: 100%;
+.side.is-in .side__panel {
+  transform: none;
+  transition: transform 0.7s var(--ease);
+}
+.side__close {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  background: var(--ink);
+  color: #fff;
+  transition: background-color 0.3s;
+}
+.side__close:hover {
+  background: rgb(var(--accent));
+}
+.side__close svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.5s var(--ease);
+}
+.side__close:hover svg {
+  transform: rotate(90deg);
+}
+.side__season {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--logo);
+  color: rgb(var(--accent));
+  font-weight: 700;
+}
+.side nav {
   margin-block: auto;
+  padding-block: 24px;
 }
-.menu nav a {
-  padding: 6px 0;
-  font-size: min(17vw, 13vh);
-  line-height: 1.02;
+/* the words blow in one after the other */
+.side li {
+  opacity: 0;
+  transform: translateX(70px);
+}
+.side.is-in li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s calc(0.1s + var(--i) * 0.05s),
+    transform 0.9s calc(0.1s + var(--i) * 0.05s) var(--ease);
+}
+.side li a {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0.06em 0 0.12em;
+  font-size: clamp(38px, min(13.5vw, 8.6vh), 66px);
+  line-height: 1;
   font-weight: 750;
   letter-spacing: -0.045em;
   text-decoration: none;
+  transition: color 0.3s;
 }
-.menu .link {
-  align-self: flex-start;
+.side li a:hover,
+.side li a[aria-current] {
+  color: rgb(var(--accent));
+}
+.side li svg {
+  width: 30px;
+  height: 16px;
+  margin-top: 0.06em;
+  fill: currentColor;
+  transform: scale(0) rotate(40deg);
+  transform-origin: 0 85%;
+  transition: transform 0.6s var(--ease);
+}
+.side li a:hover svg,
+.side li a:focus-visible svg,
+.side li a[aria-current] svg {
+  transform: none;
+}
+.side__foot {
+  display: grid;
+  gap: 20px;
+  flex: none;
+}
+@media (max-height: 520px) {
+  .side__panel {
+    padding-bottom: 16px;
+  }
+  .side nav {
+    padding-block: 8px;
+  }
+  .side ul {
+    display: grid;
+    grid-template: repeat(3, auto) / auto auto;
+    grid-auto-flow: column;
+  }
+  .side li a {
+    font-size: 34px;
+  }
+  .side__foot {
+    gap: 12px;
+  }
+}
+.side__sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.side__set {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 1px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--accent) / 0.13);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+.side__set:hover {
+  background: rgb(var(--accent) / 0.24);
+}
+.side__set svg {
+  width: 18px;
+  height: 18px;
+}
+.side__away {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
 }
 
 /* the stalk that grows with the page */
@@ -438,28 +545,10 @@ button {
   transform-origin: 50% 80%;
 }
 .stalk a span {
-  position: absolute;
   right: 34px;
-  padding: 3px 12px 5px;
-  border-radius: 999px;
-  background: rgb(var(--tint));
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateX(8px);
-  transition:
-    opacity 0.3s,
-    transform 0.5s var(--ease);
-  pointer-events: none;
 }
 .stalk a.is-right span {
   right: 58px;
-}
-.stalk a:hover span,
-.stalk a:focus-visible span {
-  opacity: 1;
-  transform: none;
 }
 .stalk a:not(.is-right):hover svg {
   transform: scale(1.25) rotate(8deg);
@@ -474,7 +563,7 @@ button {
   z-index: 70;
   pointer-events: none;
 }
-dialog[open] ~ .cursor {
+html:has(dialog[open]) .cursor {
   display: none;
 }
 .cursor span {
@@ -1163,6 +1252,21 @@ dialog[open] ~ .cursor {
 .dongle__parts [data-part='cell'] span {
   transform: translateX(-64%);
 }
+/* the jack's name hangs below, because the logo is above it */
+@media (min-height: 521px) {
+  .dongle__stage:not(.is-upright) [data-part='jack'] {
+    --line: 17vh;
+  }
+  .dongle__stage:not(.is-upright) [data-part='jack']::before {
+    top: 0;
+    bottom: auto;
+  }
+  .dongle__stage:not(.is-upright) [data-part='jack'] span {
+    top: calc(var(--line) + 5px);
+    bottom: auto;
+    transform: translateX(-74%);
+  }
+}
 /* on a tall screen the model stands upright, so the names sit beside it */
 .is-upright .dongle__parts li {
   --line: 1.5px;
@@ -1339,12 +1443,6 @@ dialog[open] ~ .cursor {
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 900px) {
-  .nav__links {
-    display: none;
-  }
-  .menu-btn {
-    display: block;
-  }
   .stalk {
     display: none;
   }
@@ -1400,13 +1498,6 @@ dialog[open] ~ .cursor {
   .btn {
     padding-inline: 22px;
   }
-  .nav {
-    padding: 12px;
-  }
-  .nav__pill {
-    padding-right: 4px;
-    gap: 0;
-  }
   .dongle {
     height: 300vh;
   }
@@ -1435,6 +1526,12 @@ dialog[open] ~ .cursor {
 /* ---------- less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .side::backdrop,
+  .side .side__panel,
+  .side.is-in .side__panel,
+  .side.is-in li {
+    transition: none;
+  }
   .hero {
     height: 130vh;
   }
