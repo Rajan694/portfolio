@@ -95,6 +95,9 @@ app.use(
   }),
 );
 app.get(/.*/, (req, res) => {
+  // one page, one address: a wrong link still shows the site, but search engines are told it is not a page
+  if (path.extname(req.path) && req.path !== '/index.html') return res.status(404).type('txt').send('Not found');
+  if (req.path !== '/' && req.path !== '/index.html') res.status(404);
   res.set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' });
   const page = path.join(dist, 'index.html');
   const accept = req.get('accept-encoding') || '';

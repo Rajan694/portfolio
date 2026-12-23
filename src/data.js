@@ -12,35 +12,33 @@ export const LINKS = {
 };
 
 export const HERO = {
-  hello: "Hello, I'm Rajan",
   name: 'Rajan Kumar',
-  line: 'Full-stack developer and Solution Analyst at Argusoft. I build web apps, AI tools and the small extensions that make coding easier.',
-  stats: [
-    ['50%', 'less manual analysis with a multi-agent AI tool'],
-    ['80%', 'lower dashboard load latency'],
-    ['5', 'tools shipped on my own time'],
-  ],
+  line: 'Full-stack developer and Solution Analyst at Argusoft.',
 };
+
+export const INTRO =
+  'I build web apps, AI tools and the small extensions that make coding easier. When something real breaks, a blender or a build, I like being the one who fixes it.';
 
 export const WORK = {
   intro: 'What I built, and what got better because of it.',
   roles: [
     {
       title: 'Solution Analyst',
-      org: 'Argusoft',
       when: 'Jul 2025 to now',
-      points: [
-        'Built a multi-agent AI dashboard builder that cut manual analysis by about 50%.',
-        'Made its charts render 40% faster, with 80% lower load latency.',
+      text: 'Built a multi-agent AI dashboard builder, then made it fast.',
+      nums: [
+        ['about ', 50, '%', 'less manual analysis'],
+        ['', 80, '%', 'lower load latency'],
+        ['', 40, '%', 'faster chart rendering'],
       ],
     },
     {
       title: 'Programmer Analyst',
-      org: 'Argusoft',
       when: 'Jul 2023 to Jun 2025',
-      points: [
-        'Built a healthcare platform with 12+ modules and a live three-way chat.',
-        'Moved it to TypeScript and cut repeat API calls by 35%+ with RTK Query.',
+      text: 'Built a healthcare platform with a live three-way chat, and moved it to TypeScript.',
+      nums: [
+        ['', 12, '+', 'modules shipped'],
+        ['', 35, '%+', 'fewer repeat API calls, with RTK Query'],
       ],
     },
   ],
@@ -154,7 +152,13 @@ export const ABOUT = {
   ],
   dongle: {
     title: 'A Bluetooth dongle from a broken neckband',
-    text: 'A used vape battery, a 3.5 mm jack, USB-C charging, 60+ hours of playback a charge.',
+    text: 'It turns anything with a headphone jack wireless, and plays 60+ hours on a charge.',
+    parts: [
+      ['jack', '3.5 mm jack'],
+      ['usb', 'USB-C charging'],
+      ['cell', 'Battery from a used vape'],
+      ['board', 'Board from the neckband'],
+    ],
     img: '/images/dongle.webp',
   },
   repairs: ['Blenders', 'A washing machine', 'Earphones', 'Tablets', 'A mouse', 'Fans'],

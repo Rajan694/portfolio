@@ -1,29 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { emit, store } from '../store';
-import { SEASONS, blend, seasonImage } from '../seasons';
+import { SEASONS, blend, still } from '../seasons';
 
 const PHONE_QUERY = '(max-width: 700px) and (orientation: portrait)';
 
 function canRunGL() {
   try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    return !!document.createElement('canvas').getContext('webgl2');
   } catch {
     return false;
   }
 }
 
 /*
-  The fixed painting behind the whole page.
-  First paint is a plain <img> of the monsoon painting (it is the LCP element and needs no JavaScript).
-  After load, the three.js painting and the living layer fade in over it.
-  Without WebGL, the other paintings load as images and crossfade instead.
+  The fixed field behind the whole page.
+  First paint is a plain <img> of the flooded field (no JavaScript needed). After load, the live field fades
+  in over it and the rice comes up. Without WebGL, stills of the five seasons crossfade instead,
+  and the mist under the text is plain CSS.
 */
 export function Backdrop() {
-  const paint = useRef();
-  const life = useRef();
+  const canvas = useRef();
   const stack = useRef();
-  const [live, setLive] = useState(false);
   const [fallback, setFallback] = useState(false);
 
   // the season clock: smooths the scroll season and pours it into the theme colours
@@ -34,99 +31,88 @@ export function Backdrop() {
     let last = performance.now();
     let key = '';
     let idx = -1;
+    let shown = -1;
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const k = store.reduced ? 1 : 1 - Math.exp(-dt * 3.2);
-      store.season += (store.seasonTarget - store.season) * k;
+      store.season += (store.seasonTarget - store.season) * (store.reduced ? 1 : 1 - Math.exp(-dt * 4.5));
       if (Math.abs(store.seasonTarget - store.season) < 0.0005) store.season = store.seasonTarget;
       const s = store.season;
-      const accent = blend('accent', s);
-      const tint = blend('tint', s);
-      const next = accent.join(' ') + '|' + tint.join(' ');
-      if (next !== key) {
-        key = next;
-        root.setProperty('--accent', accent.join(' '));
-        root.setProperty('--tint', tint.join(' '));
-        meta?.setAttribute('content', `rgb(${accent.join(',')})`);
+      const accent = blend('accent', s).join(' ');
+      const tint = blend('tint', s).join(' ');
+      if (accent + tint !== key) {
+        key = accent + tint;
+        root.setProperty('--accent', accent);
+        root.setProperty('--tint', tint);
+        meta?.setAttribute('content', `rgb(${tint.replaceAll(' ', ',')})`);
       }
-      root.setProperty('--progress', store.progress.toFixed(4));
+      if (store.progress !== shown) {
+        shown = store.progress;
+        root.setProperty('--progress', shown.toFixed(4));
+      }
       const i = Math.round(s);
       if (i !== idx) {
         idx = i;
         emit('season', i);
       }
-      if (stack.current) {
-        const layers = stack.current.children;
-        for (let j = 0; j < layers.length; j++) layers[j].style.opacity = String(Math.max(0, Math.min(1, s - j)));
-      }
+      if (stack.current) [...stack.current.children].forEach((el, j) => (el.style.opacity = String(Math.max(0, Math.min(1, s - j + 1)))));
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // the live painting and the living layer arrive after the page has loaded
   useEffect(() => {
-    const phone = window.matchMedia(PHONE_QUERY).matches;
+    const mq = window.matchMedia(PHONE_QUERY);
+    const phone = mq.matches;
     store.phone = phone;
-    const saveData = navigator.connection?.saveData;
-    let stops = [];
+    const html = document.documentElement;
+    let stop;
     let cancelled = false;
-    const start = () => {
+    const fail = () => {
+      html.classList.remove('gl');
+      html.classList.add('no-gl');
+      setFallback(true);
+    };
+    const start = async () => {
       if (cancelled) return;
-      if (!canRunGL() || saveData) {
-        setFallback(true);
-        return;
+      if (!canRunGL() || navigator.connection?.saveData) return fail();
+      try {
+        const { startWorld } = await import('../stage/world');
+        if (!cancelled) stop = startWorld(canvas.current, { phone, onReady: () => html.classList.add('gl'), onFail: fail });
+      } catch {
+        fail();
       }
-      import('../stage/paint').then(({ startPainting }) => {
-        if (cancelled) return;
-        stops.push(
-          startPainting(paint.current, {
-            phone,
-            onReady: () => requestAnimationFrame(() => setLive(true)),
-            onFail: () => setFallback(true),
-          }),
-        );
-      });
-      import('../stage/life').then(({ startLife }) => {
-        if (!cancelled) stops.push(startLife(life.current, { phone }));
-      });
     };
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
     if (document.readyState === 'complete') idle(start);
     else window.addEventListener('load', () => idle(start), { once: true });
-
     // turning a phone sideways swaps the painting crop, so start again with the right one
-    const mq = window.matchMedia(PHONE_QUERY);
     const swap = () => location.reload();
     mq.addEventListener?.('change', swap);
     return () => {
       cancelled = true;
-      stops.forEach((stop) => stop());
+      stop?.();
       mq.removeEventListener?.('change', swap);
     };
   }, []);
 
+  const picture = (id, lazy) => (
+    <picture key={id}>
+      <source media={PHONE_QUERY} srcSet={still(id, true)} />
+      <img className="backdrop__img" src={still(id)} alt="" width="1920" height="1080" decoding="async" {...(lazy ? { loading: 'lazy' } : { fetchPriority: 'high' })} />
+    </picture>
+  );
+
   return (
-    <div className={`backdrop${live ? ' is-live' : ''}`} aria-hidden="true">
-      <picture>
-        <source media={PHONE_QUERY} srcSet={seasonImage(0, true)} />
-        <img className="backdrop__img" src={seasonImage(0)} alt="" width="1344" height="756" fetchPriority="high" decoding="async" />
-      </picture>
+    <div className="backdrop" aria-hidden="true">
+      {picture('opening')}
       {fallback ? (
         <div className="backdrop__stack" ref={stack}>
-          {SEASONS.slice(1).map((s, i) => (
-            <picture key={s.id}>
-              <source media={PHONE_QUERY} srcSet={seasonImage(i + 1, true)} />
-              <img className="backdrop__img" src={seasonImage(i + 1)} alt="" width="1344" height="756" loading="lazy" decoding="async" />
-            </picture>
-          ))}
+          {SEASONS.map((s) => picture(s.id, true))}
         </div>
       ) : null}
-      <canvas className="backdrop__paint" ref={paint} />
-      <canvas className="backdrop__life" ref={life} />
-      <div className="backdrop__veil" />
+      <canvas className="backdrop__gl" ref={canvas} />
     </div>
   );
 }

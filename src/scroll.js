@@ -1,5 +1,5 @@
-// Lenis smooth scroll, GSAP's ticker and ScrollTrigger, kept in step.
-// Scroll position becomes the season: each section turns the season as its open stretch of painting passes the middle of the screen.
+// Lenis smooth scroll, GSAP's ticker and ScrollTrigger, kept in step, plus the map of the page the 3D field reads:
+// where the mist lies, where the seasons turn, and how far the camera has walked at any scroll position.
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -8,31 +8,104 @@ import { store } from './store';
 gsap.registerPlugin(ScrollTrigger);
 
 let lenis = null;
-let turns = []; // [scrollY where the turn is centred, half width]
+const STEP = 48; // one entry of the walking table every so many pixels
+const OPEN = 7.4; // metres walked per screen of scroll through open field
+const READING = 0.9; // and while there is text to read
 
-const smooth = (t) => t * t * (3 - 2 * t);
+export const layout = { vh: 1, max: 1, bands: [], turns: [], sky: null, rail: null, dongle: null, walk: new Float32Array(2) };
+
+const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
+const smooth = (t) => ((t = clamp01(t)), t * t * (3 - 2 * t));
 
 export function measure() {
   const vh = window.innerHeight;
-  turns = [];
-  document.querySelectorAll('[data-season]').forEach((el) => {
-    if (el.dataset.season === '0') return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    turns.push([top - vh * 0.45, vh * 0.42]);
+  const y0 = window.scrollY;
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { el, top: r.top + y0, bottom: r.bottom + y0, height: r.height };
+  };
+
+  // the projects hang along a line: the section is as tall as the line is long
+  const rail = document.querySelector('[data-rail]');
+  layout.rail = null;
+  if (rail) {
+    const track = rail.querySelector('[data-track]');
+    const wide = window.matchMedia('(min-width: 901px)').matches && !store.reduced;
+    rail.classList.toggle('is-rail', wide);
+    if (wide) {
+      const over = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      rail.style.height = `${Math.round(vh + over)}px`;
+      layout.rail = { ...box(rail), over, track };
+    } else {
+      rail.style.height = '';
+      track.style.transform = '';
+    }
+  }
+
+  layout.vh = vh;
+  layout.max = Math.max(1, document.documentElement.scrollHeight - vh);
+  layout.bands = [...document.querySelectorAll('[data-mist]')].map((el) => ({ ...box(el), low: el.dataset.mist === 'low' && !!layout.rail }));
+  layout.turns = [...document.querySelectorAll('[data-turn]')].map((el) => {
+    const b = box(el);
+    return { at: (b.top + b.bottom) / 2 - vh / 2, half: Math.max(vh * 0.4, b.height * 0.42) };
   });
+  const sky = document.querySelector('[data-sky]');
+  layout.sky = sky ? box(sky) : null;
+  const dongle = document.querySelector('[data-dongle]');
+  layout.dongle = dongle ? box(dongle) : null;
+  // the stalk's leaves sit where their sections start
+  document.querySelectorAll('[data-to]').forEach((el) => {
+    const to = document.querySelector(el.dataset.to);
+    if (to) el.style.setProperty('--at', clamp01((to.getBoundingClientRect().top + y0) / layout.max).toFixed(4));
+  });
+
+  // add up the walk once, so any scroll position can look up its place in the field
+  const n = Math.ceil(layout.max / STEP) + 2;
+  const walk = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    const y = i * STEP;
+    let cover = 0;
+    for (const b of layout.bands) cover += clamp01((Math.min(y + vh, b.bottom) - Math.max(y, b.top)) / vh) * (b.low ? 0.8 : 1);
+    walk[i] = walk[i - 1] + ((OPEN + (READING - OPEN) * smooth(cover * 1.15)) * STEP) / vh;
+  }
+  layout.walk = walk;
 }
 
-function seasonFor(y) {
-  let s = 0;
-  for (const [c, w] of turns) s += smooth(Math.min(1, Math.max(0, (y - c + w) / (2 * w))));
-  return s;
+export function walkAt(y) {
+  const t = Math.max(0, y) / STEP;
+  const i = Math.min(layout.walk.length - 2, Math.floor(t));
+  return layout.walk[i] + (layout.walk[i + 1] - layout.walk[i]) * Math.min(1, t - i);
+}
+
+// 1 in the middle of an open stretch: the camera ducks into the crop there
+export function dipAt(y) {
+  let d = 0;
+  for (const t of layout.turns) d = Math.max(d, 1 - Math.min(1, Math.abs(y - t.at) / (t.half * 1.25)));
+  return smooth(d);
+}
+
+// 1 when the golden sky at the end is in view
+export function skyAt(y) {
+  if (!layout.sky) return 0;
+  const { top, bottom } = layout.sky;
+  return smooth((y + layout.vh * 0.75 - top) / (layout.vh * 0.6)) * smooth((bottom - y - layout.vh * 0.1) / (layout.vh * 0.5));
+}
+
+export function railAt(y) {
+  const r = layout.rail;
+  return r && r.over ? clamp01((y - r.top) / r.over) : 0;
 }
 
 function onScroll() {
   const y = window.scrollY;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  store.progress = max > 0 ? y / max : 0;
-  store.seasonTarget = seasonFor(y);
+  store.progress = clamp01(y / layout.max);
+  let s = 0;
+  for (const t of layout.turns) s += smooth((y - t.at + t.half) / (2 * t.half));
+  store.seasonTarget = s;
+  store.speed = lenis ? lenis.velocity : 0;
+  const r = layout.rail;
+  document.documentElement.classList.toggle('is-hanging', !!r && y > r.top - layout.vh * 0.6 && y < r.bottom - layout.vh * 0.6);
+  if (r) r.track.style.transform = `translate3d(${(-railAt(y) * layout.rail.over).toFixed(2)}px,0,0)`;
 }
 
 export function startScroll() {
@@ -46,27 +119,81 @@ export function startScroll() {
   } else {
     window.addEventListener('scroll', onScroll, { passive: true });
   }
-  const refresh = () => {
+  ScrollTrigger.addEventListener('refreshInit', measure);
+  ScrollTrigger.addEventListener('refresh', () => {
     measure();
     onScroll();
-  };
-  ScrollTrigger.addEventListener('refresh', refresh);
-  new ResizeObserver(() => ScrollTrigger.refresh()).observe(document.body);
+  });
+  let queued;
+  new ResizeObserver(() => {
+    clearTimeout(queued);
+    queued = setTimeout(() => ScrollTrigger.refresh(), 60);
+  }).observe(document.body);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   onScroll();
   store.season = store.seasonTarget;
   setupScenes();
+  keepFocusInView();
 }
 
-// small scroll-linked touches: captions on the painting drift slower than the page
 function setupScenes() {
+  // big numbers count up once, on the way in
+  gsap.utils.toArray('[data-count]').forEach((el) => {
+    if (store.reduced) return;
+    const end = Number(el.dataset.count);
+    const digits = el.querySelector('[data-digits]');
+    const state = { v: 0 };
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => gsap.to(state, { v: end, duration: 1.5, ease: 'power3.out', onUpdate: () => (digits.textContent = Math.round(state.v)) }),
+    });
+  });
   if (store.reduced) return;
-  gsap.utils.toArray('.window__words').forEach((el) => {
+
+  // the statement is read word by word
+  gsap.utils.toArray('[data-read]').forEach((el) => {
     gsap.fromTo(
-      el,
-      { yPercent: 40 },
-      { yPercent: -40, ease: 'none', scrollTrigger: { trigger: el.closest('.window'), start: 'top bottom', end: 'bottom top', scrub: true } },
+      el.querySelectorAll('span'),
+      { opacity: 0.14 },
+      { opacity: 1, ease: 'none', stagger: 0.5, duration: 1, scrollTrigger: { trigger: el.closest('section'), start: 'top 35%', end: 'bottom 105%', scrub: true } },
     );
+  });
+
+  // text under the opening name leaves before the camera walks through the letters
+  const out = document.querySelector('[data-leave]');
+  if (out) {
+    gsap.utils.toArray('[data-leave]').forEach((el) =>
+      gsap.fromTo(el, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#top', start: 'top top', end: '+=38%', scrub: true } }),
+    );
+  }
+
+  // skills run past like a train; scrolling pushes them along
+  gsap.utils.toArray('[data-marquee]').forEach((el) => {
+    const row = el.firstElementChild;
+    const dir = Number(el.dataset.marquee);
+    let x = 0;
+    let push = 0;
+    gsap.ticker.add((_, ms) => {
+      const w = row.scrollWidth / 2;
+      if (!w || store.still) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      push += (Math.abs(store.speed || 0) - push) * 0.08;
+      x = (((x + dir * (0.045 + push * 0.012) * Math.min(50, ms)) % w) + w) % w;
+      row.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`;
+    });
+  });
+}
+
+// tabbing to a project further along the line scrolls the page to it
+function keepFocusInView() {
+  document.querySelector('[data-track]')?.addEventListener('focusin', (e) => {
+    const r = layout.rail;
+    if (!r || !e.target.matches(':focus-visible')) return;
+    const item = e.target.closest('[data-hang], [data-panel]');
+    if (item) window.scrollTo(0, r.top + Math.min(r.over, Math.max(0, item.offsetLeft - window.innerWidth * 0.2)));
   });
 }
 
@@ -78,8 +205,8 @@ export function lockScroll(on) {
 export function scrollToEl(target, offset = 0) {
   const el = typeof target === 'string' ? document.querySelector(target) : target;
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset, duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else el.scrollIntoView({ behavior: store.reduced ? 'auto' : 'smooth' });
+  if (lenis) lenis.scrollTo(el, { offset, duration: 2.2, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+  else el.scrollIntoView({ behavior: 'auto' });
 }
 
 export { gsap, ScrollTrigger };

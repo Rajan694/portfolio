@@ -3,8 +3,8 @@ import { LazyMotion, MotionConfig } from 'motion/react';
 import { loadScroll } from './nav';
 import { store } from './store';
 import { Backdrop } from './ui/Backdrop';
-import { Nav } from './ui/Shell';
-import { About, Contact, Hero, Projects, Work } from './ui/Sections';
+import { Nav, Stalk } from './ui/Shell';
+import { About, Contact, Hero, Intro, Projects, Work } from './ui/Sections';
 
 // Motion's animation engine arrives after first paint
 const motionFeatures = () => import('./motion-features').then((r) => r.default);
@@ -17,7 +17,12 @@ export default function App() {
     mq.addEventListener?.('change', onMq);
     document.documentElement.classList.add('js');
     let alive = true;
-    loadScroll().then(({ startScroll }) => alive && startScroll());
+    let stopCursor;
+    loadScroll().then(({ startScroll }) => {
+      if (!alive) return;
+      startScroll();
+      if (!store.reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) import('./cursor').then(({ startCursor }) => alive && (stopCursor = startCursor()));
+    });
 
     // the cursor (or a finger) is the wind over the field
     const p = store.pointer;
@@ -37,6 +42,7 @@ export default function App() {
     window.addEventListener('blur', leave);
     return () => {
       alive = false;
+      stopCursor?.();
       mq.removeEventListener?.('change', onMq);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', move);
@@ -55,11 +61,13 @@ export default function App() {
         <Nav />
         <main>
           <Hero />
+          <Intro />
           <Work />
           <Projects />
           <About />
           <Contact />
         </main>
+        <Stalk />
       </MotionConfig>
     </LazyMotion>
   );
