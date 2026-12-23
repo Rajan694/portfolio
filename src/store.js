@@ -1,0 +1,22 @@
+// One small mutable store shared by the page, the painting and the living layer.
+// It never triggers React renders; the animation loops read it every frame.
+export const store = {
+  seasonTarget: 0, // where the season should be for this scroll position, 0 = monsoon … 4 = harvest
+  season: 0, // smoothed season
+  progress: 0, // 0..1 through the whole page
+  pointer: { x: -1, y: -1, vx: 0, vy: 0, active: false }, // CSS pixels
+  par: { x: 0, y: 0 }, // the painting's parallax offset, set by the shader
+  reduced: false, // the visitor asked for less motion
+  still: false, // the visitor paused the animation
+  phone: false,
+  listeners: new Set(),
+};
+
+export const emit = (type, payload) => store.listeners.forEach((fn) => fn(type, payload));
+export const listen = (fn) => {
+  store.listeners.add(fn);
+  return () => store.listeners.delete(fn);
+};
+
+// moving things stop when either is true
+export const calm = () => store.reduced || store.still;
