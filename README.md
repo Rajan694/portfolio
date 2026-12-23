@@ -2,35 +2,43 @@
 
 ![One rice field through five seasons, from monsoon to harvest](docs/seasons.webp)
 
-My personal site. A painted rice field sits behind the page and changes from monsoon to harvest as you scroll. The content stays on clean, frosted panels on top, so it reads like a normal portfolio while the background slowly ripens.
+My personal site. The page is one walk through a rice field, from monsoon to harvest. One wind blows through all of it, and your cursor (or finger) and your scrolling push that wind.
 
 ## What happens as you scroll
 
-| Season | Background life | Page section |
+| Season | In the air | Page section |
 | --- | --- | --- |
-| Monsoon | Rain | Hello |
-| Green | Birds | Work |
-| Flowering | Butterflies | Projects |
-| Ripe | Leaves falling from the tree | About |
-| Harvest | Kites and drifting straw | Contact |
+| Monsoon | Rain, and my name standing in the paddy | Hello |
+| Green | Birds, seeds | Work |
+| Flowering | Petals, butterflies, project screenshots pegged to a line | Projects |
+| Ripe | Falling leaves, a homemade Bluetooth dongle that comes apart | About |
+| Harvest | Straw, and a kite that follows you | Contact |
 
-The accent colours and tint shift with the season too. Birds and kites fly *behind* the big tree: each painting has a cut-out mask of its tree, and the animation layer is erased wherever the tree is.
+Things to try:
+
+- Sweep the cursor over the rice, the letters or the hanging screenshots.
+- Click anywhere for a gust.
+- Drag the dongle to turn it.
+- Click the logo to open the sidebar, with the sections, sound and a pause button.
+- Turn the sound on. Wind, rain and crickets are made in the browser, so there are no audio files.
+- Pause the motion to hold everything still.
 
 ## Built with
 
-- **React 19** and **Vite**, server-rendered at build time so search engines and the first paint get real HTML
-- **three.js** with a custom shader that blends the five paintings, adds parallax and a soft paper grain
-- **Canvas 2D** for the rain, birds, butterflies, leaves and kites
-- **GSAP ScrollTrigger** and **Lenis** for smooth, scroll-driven motion
-- **Motion** (Framer Motion) for UI transitions
+- **React 19** and **Vite**, rendered to HTML at build time so search engines and the first paint get the real page
+- **three.js** and custom shaders for the field: instanced rice plants in front of a painted distance, water, mist, cloth, and the dongle model
+- A small **fluid simulation** for the wind, which the rice, letters, cloth, leaves and kite all read
+- **GSAP ScrollTrigger** and **Lenis** for scroll-driven motion
+- **Motion** (Framer Motion) for the text reveals, dialogs and buttons
 - **Express** to serve the site (with precompressed Brotli and gzip) and the contact form, which sends mail through [Resend](https://resend.com)
 
-### Kept fast
+### Kept fast, and kept usable
 
-- The first painting is preloaded and shown as a plain image before any WebGL starts.
-- three.js and the animation layer load after the page is interactive.
-- Wide or high-density screens swap in 2560px paintings in the background; phones get a portrait crop instead.
-- Animations pause when the tab is hidden, and respect `prefers-reduced-motion`.
+- The first paint is a still photograph of the field's own first frame. three.js loads afterwards and fades in over it.
+- Resolution and the number of rice plants drop by themselves if frames get slow.
+- Drawing stops when the tab is hidden.
+- With `prefers-reduced-motion` the field holds still and scrolling is the browser's own.
+- Without WebGL the page shows a still of each season instead.
 
 ## Run it
 
@@ -71,39 +79,47 @@ Everything lives in `.env`. See [`.env.example`](.env.example) for the full list
 
 ```
 src/
-  data.js          all the text: roles, projects, about
-  seasons.js       season list, colours, and where the painting sits on screen
-  scroll.js        maps scroll position to the season
-  stage/paint.js   three.js shader that paints the background
-  stage/life.js    rain, birds, butterflies, leaves and kites
-  ui/              React sections, header and backdrop
-server/index.js    Express server and the contact form
+  data.js           all the text: roles, projects, about
+  seasons.js        the five seasons: page colours, and how the rice looks in each
+  scroll.js         smooth scroll, and the map from scroll position to season and camera
+  cursor.js         the ring that trails the cursor, and buttons that lean towards it
+  sound.js          wind, rain and crickets
+  stage/world.js    the canvas: camera, mist, quality steps, and the frame loop
+  stage/wind.js     the wind simulation
+  stage/field.js    painted distance, ground, water and rice
+  stage/title.js    the name standing in the field
+  stage/air.js      rain, seeds, petals, leaves, straw and the cursor's trail
+  stage/branch.js   the mango branch in the corner
+  stage/cloth.js    project screenshots on the line
+  stage/dongle3d.js the dongle model
+  stage/kite.js     the harvest kite
+  ui/               React sections, header and backdrop
+server/index.js     Express server and the contact form
 scripts/
-  prerender.mjs    writes the server-rendered HTML and precompresses files
+  prerender.mjs     writes the server-rendered HTML and precompresses files
+  make-plates.sh    builds the painted backgrounds from the source paintings
+  make-stills.mjs   photographs the live field for the first paint and the share image
   remove-watermark.mjs  removes the Gemini sparkle from the source paintings
-  make-paintings.sh  builds every season image (desktop, phone, 2560px, share image)
-  make-masks.mjs   builds the tree masks the animations hide behind
 ```
 
-### Changing the paintings
+### Changing the look
 
-The source paintings live outside the repo, in `../paintings/` as `monsoon.png`, `green.png`, `flowering.png`, `ripe.png` and `harvest.png` (set `SRC` to use another folder).
-
-New paintings from Gemini carry its sparkle watermark in the bottom-right corner. Remove it first; the script works out the sparkle's exact shape and opacity from the images and undoes the blend, so the painting underneath is kept:
+**The paintings.** The sources live outside the repo, in `../paintings/plates/` as `monsoon.png`, `green.png`, `flowering.png`, `ripe.png` and `harvest.png` (set `SRC` to use another folder). They hold the sky, hills and far fields only. Rebuild the site images with:
 
 ```bash
-node scripts/remove-watermark.mjs ../paintings monsoon=new-monsoon.png green=new-green.png flowering=new-flowering.png ripe=new-ripe.png harvest=new-harvest.png
+bash scripts/make-plates.sh
 ```
 
-Then rebuild the site images and tree masks:
+**The stills.** Any change to the field's look also needs new stills, or the first paint won't match the live field. With `npm run dev -- --port 5180` running in another terminal:
 
 ```bash
-./scripts/make-paintings.sh
-node scripts/make-masks.mjs
+node scripts/make-stills.mjs desk
+node scripts/make-stills.mjs phone
+node scripts/make-stills.mjs share
 ```
 
-All three need `ffmpeg`.
+These scripts need `ffmpeg`, and the stills also need Google Chrome.
 
 ## Credits
 
-The season paintings were generated with Google Gemini, then cleaned of its watermark, upscaled and masked for the site. Code by Rajan Kumar, with help from Claude.
+The season paintings were generated with Google Gemini, then cleaned of its watermark and cropped for the site. Code by Rajan Kumar, with help from Claude.
