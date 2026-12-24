@@ -179,8 +179,6 @@ function Sheet({ src, alt, w, h, className = '' }) {
   );
 }
 
-const SIZES = { sonare: [1440, 900], taskhub: [1500, 1003], wherewasi: [1280, 800], cleanpush: [1280, 800] };
-
 export function Projects() {
   const [open, setOpen] = useState(null);
   return (
@@ -193,17 +191,24 @@ export function Projects() {
               <Rise id="projects-title">Built on my own time</Rise>
             </header>
             {PROJECTS.map((p) => (
-              <article className={`hang hang--${p.id}`} key={p.id} data-hang>
+              <article className={`hang${p.cover.tall ? ' hang--tall' : ''}`} key={p.id} data-hang>
                 <Rope />
                 <button type="button" className="hang__shots" onClick={() => setOpen(p)} data-cursor="Open" aria-label={`Open the ${p.name} case study`}>
-                  <Sheet src={p.shot} alt={p.alt} w={SIZES[p.id][0]} h={SIZES[p.id][1]} />
+                  <Sheet src={p.cover.src} alt={p.alt} w={p.cover.w} h={p.cover.h} />
                   {p.shot2 ? <Sheet src={p.shot2} alt={p.alt2} w={720} h={1600} className="cloth--phone" /> : null}
                 </button>
                 <div className="hang__text">
                   <h3>{p.name}</h3>
                   <p>{p.short || p.tag}</p>
-                  <button type="button" className="link" onClick={() => setOpen(p)}>
-                    Read about {p.name}
+                  <button type="button" className="peek" onClick={() => setOpen(p)}>
+                    <span>
+                      Open<span className="sr-only"> the {p.name} case study</span>
+                    </span>
+                    <i aria-hidden="true">
+                      <svg viewBox="0 0 16 16">
+                        <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+                      </svg>
+                    </i>
                   </button>
                 </div>
               </article>
@@ -399,8 +404,8 @@ export function About() {
           </div>
         </div>
         <div className="dongle" data-dongle>
-          <div className="dongle__stage" data-dongle-stage data-cursor="Drag">
-            <img src={d.img} alt="Illustration of the homemade Bluetooth audio dongle with a 3.5 mm jack" width="900" height="654" loading="lazy" decoding="async" />
+          <div className="dongle__stage" data-dongle-stage>
+            <img src={d.img} alt="Illustration of the homemade Bluetooth audio dongle with a 3.5 mm jack" width="900" height="654" loading="lazy" decoding="async" draggable="false" />
             <ul className="dongle__parts" aria-label="What it is made of">
               {d.parts.map(([id, label]) => (
                 <li key={id} data-part={id}>
@@ -454,7 +459,7 @@ export function Contact() {
   };
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="contact__sky" data-sky data-cursor="Fly the kite">
+      <div className="contact__sky" data-sky>
         <div className="wrap">
           <Rise id="contact-title" from="68%">Let's build something useful</Rise>
         </div>

@@ -1,6 +1,7 @@
 // The paddy field: the painted distance, the ground you walk over, and thousands of real 3D rice plants.
 // The far field is the painting. From about 14 metres inwards the ground is drawn in perspective and the
-// rice is geometry, planted in rows that repeat as the camera moves forward.
+// rice is geometry, planted in rows that repeat as the camera moves forward. In between, simpler plants run on
+// into the painting and thin out in ragged patches, so there is no line where one stops and the other starts.
 import {
   BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry,
   ClampToEdgeWrapping, MirroredRepeatWrapping, Scene, ShaderMaterial, Sphere, Texture, Vector2, Vector3, Vector4, DoubleSide,
@@ -12,17 +13,18 @@ import { picture } from './picture';
 
 const NEAR = 1.0;
 const DEPTH = 13.5; // metres of real rice in front of the camera
+const FAR = [9.5, 17]; // where the thinning plants start, and how many metres they run on
 export const ROW = [0.27, 0.23]; // planting distance across and along
 
 const rgb = (c) => new Vector3(c[0] / 255, c[1] / 255, c[2] / 255);
 
 /* One plant: curved leaves, then two stems that carry the grain. */
-function plantGeometry(phone) {
+function plantGeometry(phone, far) {
   const at = []; // t along, side, angle, lean
   const form = []; // length, droop, kind (0 leaf, 1 stem, 2 grain), phase
   const index = [];
-  const leaves = phone ? 7 : 9;
-  const segs = 4;
+  const leaves = far ? 6 : phone ? 7 : 9;
+  const segs = far ? 2 : 4;
   const rnd = mulberry(7);
   const strip = (angle, lean, len, droop, kind, n) => {
     const phase = rnd();
@@ -45,7 +47,7 @@ function plantGeometry(phone) {
     const inner = i / leaves;
     strip((i * 2.39996) % 6.283, 0.12 + inner * 0.75 + rnd() * 0.15, 0.72 + rnd() * 0.32, 0.35 + rnd() * 0.8, 0, segs);
   }
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (far ? 0 : 3); i++) {
     const angle = 0.6 + i * 2.1;
     const lean = 0.16 + rnd() * 0.2;
     const len = 1.02 + rnd() * 0.12;
@@ -110,6 +112,8 @@ uniform vec3 uSoilA, uSoilB;
 uniform float uWaterA, uWaterB, uRain, uGrow;
 uniform vec2 uRow;
 uniform sampler2D uTitle;
+uniform vec3 uRootA, uRootB, uTipA, uTipB, uEarA, uEarB;
+uniform vec4 uFormA, uFormB;
 uniform vec4 uTitleBox; // left, distance, width, height
 uniform float uTitleOn;
 ${NOISE}
@@ -143,7 +147,21 @@ void main(){
   vec3 col = mix(texture2D(uA, u).rgb, texture2D(uB, u).rgb, k);
   float below = im.y - HOR;
   float z = uH * F / max(below, 1e-4);
-  float near = 1. - smoothstep(8.6, 13.4, z);
+  // between the real ground and the painting: a crop seen from afar, lying over the painted paths and ponds,
+  // in patches that open up towards the distance
+  if (below > 0. && z < 34.) {
+    vec2 g = vec2((im.x - uCentre.x) * z / F + uCamX, z + uTravel);
+    float patches = fbm(g * vec2(.34, .3)) - .47;
+    float over = smoothstep(29., 13., z + patches * 26.) * smoothstep(.15, .9, uGrow);
+    vec3 far = both(im, 4.5, k);
+    vec4 form = mix(uFormA, uFormB, k);
+    vec3 crop = mix(mix(uRootA, uRootB, k), mix(uTipA, uTipB, k), .62);
+    crop = mix(crop, mix(uEarA, uEarB, k), form.z * .4);
+    float blades = vnoise(vec2(im.x * 210., im.y * 60.)) * .6 + vnoise(g * vec2(3.4, 1.6)) * .4;
+    crop = mix(crop, far, smoothstep(11., 26., z) * .5 + .3) * (.82 + blades * .34) + crop * gust(g) * .1;
+    col = mix(col, crop, over * .86);
+  }
+  float near = 1. - smoothstep(9., 14.5, z + (vnoise(vec2(im.x * z / F * .8, (z + uTravel) * .8)) - .5) * 3.);
   if (near > 0. && below > 0.) {
     vec2 g = vec2((im.x - uCentre.x) * z / F + uCamX, z + uTravel);
     vec2 wind = texture2D(uWind, vUv).xy;
@@ -202,6 +220,7 @@ uniform vec4 uFormA, uFormB; // height, spread, grain, droop
 uniform vec3 uRootA, uRootB, uTipA, uTipB, uEarA, uEarB;
 uniform float uAspect, uView, uTravel, uGrow, uFlip, uWidth, uWaterA, uWaterB;
 uniform sampler2D uWind;
+uniform vec2 uReach; // where these plants start, and how many metres they cover
 uniform vec4 uTouch; // x, distance, strength, radius
 varying vec3 vCol;
 varying float vSide;
@@ -211,7 +230,7 @@ ${TURN}
 ${GUST}
 ${PLATE}
 void main(){
-  float dist = mod(iPlant.y - uTravel, ${DEPTH.toFixed(2)}) + ${NEAR.toFixed(2)};
+  float dist = mod(iPlant.y - uTravel, uReach.y) + uReach.x;
   vec3 base = vec3(iPlant.x, 0., -dist);
   vec4 cb = projectionMatrix * viewMatrix * vec4(base, 1.);
   vec2 s = cb.xy / cb.w * .5 + .5;
@@ -221,11 +240,12 @@ void main(){
 
   float t = aAt.x, side = aAt.y, kind = floor(aForm.z + .001);
   float corner = fract(aForm.z) * 8.;
-  // plants sink into the painting at the far edge, and sprout from near to far when the page opens
+  // plants get lower towards the painting, and sprout from near to far when the page opens
   float fade = 1. - smoothstep(${(NEAR + DEPTH - 5).toFixed(2)}, ${(NEAR + DEPTH - 0.4).toFixed(2)}, dist);
+  float low = clamp(.2 / form.x, .25, .7);
   float grow = clamp(uGrow * 2.2 - dist * .085 - iPlant.z * .3, 0., 1.);
   grow = grow * grow * (3. - 2. * grow);
-  float L = aForm.x * form.x * (.78 + .44 * iPlant.z) * (.25 + .75 * fade) * grow;
+  float L = aForm.x * form.x * (.78 + .44 * iPlant.z) * mix(low, 1., fade) * grow;
   if (kind > .5) L *= smoothstep(.02, .5, form.z);
 
   float ang = aAt.z + iPlant.w * 6.283;
@@ -279,11 +299,24 @@ void main(){
   vec2 im = vec2(uCentre.x + uTurnX + (s.x - .5) * uAspect * uView, HOR + .10 + iPlant.z * .03);
   vec2 pu = plateUv(im);
   vec3 paint = mix(textureLod(uA, pu, 4.).rgb, textureLod(uB, pu, 4.).rgb, k);
-  col = mix(col, paint * (.72 + .5 * t), smoothstep(5., 13., dist) * .72);
+  col = mix(col, paint * (.72 + .5 * t), smoothstep(5., 13., dist) * .6);
+#ifdef FAR
+  // the last ones stand in loose patches and melt into the colour of the ground they stand on
+  float patches = fbm(g * vec2(.34, .3)) - .47;
+  float thin = smoothstep(27., 12., dist + patches * 26. + (iPlant.z - .5) * 7.);
+  vec2 at = plateUv(vec2(im.x, uCentre.y + (.5 - s.y) * uView));
+  vec3 there = mix(textureLod(uA, at, 4.5).rgb, textureLod(uB, at, 4.5).rgb, k);
+  col = mix(col, there * (.92 + .2 * t), smoothstep(11., 19., dist) * .8);
+#endif
   vCol = col;
   vSide = kind < .5 ? side : 0.;
   float wet = mix(uWaterA, uWaterB, k);
-  vFade = uFlip > 0. ? smoothstep(0., .25, fade) : .42 * wet * wet * (1. - t * .5) * smoothstep(0., .4, fade);
+#ifdef FAR
+  vFade = smoothstep(uReach.x, uReach.x + 3., dist) * thin * smoothstep(uReach.x + uReach.y, uReach.x + uReach.y - 4., dist);
+  if (vFade < .02) { gl_Position = vec4(2., 2., 2., 1.); return; }
+#else
+  vFade = uFlip > 0. ? smoothstep(0., .2, fade) : .42 * wet * wet * (1. - t * .5) * smoothstep(0., .4, fade);
+#endif
   p.y *= uFlip;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }
@@ -328,32 +361,37 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
   quad.renderOrder = -10;
   scene.add(quad);
 
-  // plant the rows
-  const { at, form, index } = plantGeometry(phone);
-  const geo = new InstancedBufferGeometry();
-  geo.setAttribute('position', new BufferAttribute(new Float32Array((at.length / 4) * 3), 3));
-  geo.setAttribute('aAt', new BufferAttribute(at, 4));
-  geo.setAttribute('aForm', new BufferAttribute(form, 4));
-  geo.setIndex(index);
-  geo.boundingSphere = new Sphere(new Vector3(), 1e6);
-  const rnd = mulberry(21);
-  const halfWidth = phone ? 4.2 : 11.5;
-  const plants = [];
-  const rows = Math.round(DEPTH / ROW[1]);
-  const cols = Math.round((halfWidth * 2) / ROW[0]);
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      const x = (c - cols / 2 + 0.5) * ROW[0] + (rnd() - 0.5) * 0.09;
-      const z = (r + 0.5) * (DEPTH / rows) + (rnd() - 0.5) * 0.08;
-      plants.push([x, z, rnd(), rnd()]);
+  // plant the rows. Shuffled, so drawing fewer thins the field evenly on slow machines
+  const sow = (far, depth, halfWidth, [across, along], seed) => {
+    const { at, form, index } = plantGeometry(phone, far);
+    const geo = new InstancedBufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array((at.length / 4) * 3), 3));
+    geo.setAttribute('aAt', new BufferAttribute(at, 4));
+    geo.setAttribute('aForm', new BufferAttribute(form, 4));
+    geo.setIndex(index);
+    geo.boundingSphere = new Sphere(new Vector3(), 1e6);
+    const rnd = mulberry(seed);
+    const loose = far ? 0.9 : 0.35; // the far ones stand in no rows
+    const plants = [];
+    const rows = Math.round(depth / along);
+    const cols = Math.round((halfWidth * 2) / across);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const x = (c - cols / 2 + 0.5) * across + (rnd() - 0.5) * across * loose;
+        const z = (r + 0.5) * (depth / rows) + (rnd() - 0.5) * along * loose;
+        plants.push([x, z, rnd(), rnd()]);
+      }
+    for (let i = plants.length - 1; i > 0; i--) {
+      const j = (rnd() * (i + 1)) | 0;
+      [plants[i], plants[j]] = [plants[j], plants[i]];
     }
-  // shuffled, so drawing fewer thins the field evenly on slow machines
-  for (let i = plants.length - 1; i > 0; i--) {
-    const j = (rnd() * (i + 1)) | 0;
-    [plants[i], plants[j]] = [plants[j], plants[i]];
-  }
-  geo.setAttribute('iPlant', new InstancedBufferAttribute(new Float32Array(plants.flat()), 4));
-  geo.instanceCount = Math.round(plants.length * dense);
+    geo.setAttribute('iPlant', new InstancedBufferAttribute(new Float32Array(plants.flat()), 4));
+    const thin = (k) => (geo.instanceCount = Math.round(plants.length * k));
+    thin(dense);
+    return { geo, thin };
+  };
+  const crop = sow(false, DEPTH, phone ? 4.2 : 11.5, ROW, 21);
+  const fringe = sow(true, FAR[1], phone ? 8 : 21, [0.36, 0.34], 33);
 
   const rice = {
     ...shared,
@@ -362,21 +400,25 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
     uEarA: { value: new Vector3() }, uEarB: { value: new Vector3() },
     uWidth: { value: phone ? 0.0085 : 0.0072 }, uTouch: { value: new Vector4(0, 5, 0, 0.7) },
   };
-  const riceMat = (flip) =>
+  const riceMat = (flip, reach = [NEAR, DEPTH], more) =>
     new ShaderMaterial({
       vertexShader: riceVert,
       fragmentShader: riceFrag,
       side: DoubleSide,
       transparent: flip < 0,
       depthWrite: flip > 0,
-      uniforms: { ...rice, uFlip: { value: flip } },
+      uniforms: { ...rice, uFlip: { value: flip }, uReach: { value: new Vector2(...reach) } },
+      ...more,
     });
-  const mirror = new Mesh(geo, riceMat(-1));
-  const plantsMesh = new Mesh(geo, riceMat(1));
-  mirror.frustumCulled = plantsMesh.frustumCulled = false;
+  const mirror = new Mesh(crop.geo, riceMat(-1));
+  const plantsMesh = new Mesh(crop.geo, riceMat(1));
+  // see-through by coverage, so these still hide and are hidden by whatever stands among them
+  const fringeMesh = new Mesh(fringe.geo, riceMat(1, FAR, { defines: { FAR: 1 }, alphaToCoverage: true }));
+  mirror.frustumCulled = plantsMesh.frustumCulled = fringeMesh.frustumCulled = false;
   mirror.renderOrder = -5;
   plantsMesh.renderOrder = 0;
-  scene.add(mirror, plantsMesh);
+  scene.add(mirror, plantsMesh, fringeMesh);
+  for (const k of ['uFormA', 'uFormB', 'uRootA', 'uRootB', 'uTipA', 'uTipB', 'uEarA', 'uEarB']) ground.uniforms[k] = rice[k];
 
   // the paintings arrive one by one, the first season first
   const textures = [];
@@ -421,7 +463,8 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
       return SEASONS[i].rice.height + (SEASONS[i + 1].rice.height - SEASONS[i].rice.height) * (s - i);
     },
     thin(k) {
-      geo.instanceCount = Math.round(plants.length * k);
+      crop.thin(k);
+      fringe.thin(k);
     },
     sync() {
       shared.uAspect.value = lens.aspect;

@@ -33,8 +33,11 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-.lenis.lenis-stopped {
-  overflow: clip;
+/* with a mouse the scroll bar stays (Lenis already holds the page), so nothing shifts sideways when the sidebar opens */
+@media (pointer: coarse) {
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
 }
 body {
   margin: 0;
@@ -239,7 +242,7 @@ button {
 
 .nav {
   --gap: clamp(12px, 2.4vw, 32px);
-  --logo: clamp(56px, 5vw, 68px);
+  --logo: clamp(46px, 3.5vw, 54px);
   position: fixed;
   top: var(--gap);
   right: var(--gap);
@@ -257,18 +260,16 @@ button {
   color: var(--ink);
 }
 .logo {
-  position: relative;
   background: rgb(255 255 255 / 0.88);
 }
 .logo img {
   width: auto;
-  height: 68%;
+  height: calc(var(--logo) * 0.7); /* not a percentage: that would stretch the grid row and push the mark down */
   transition: transform 0.7s var(--ease);
 }
 .logo:hover img {
   transform: rotate(-8deg) scale(1.08);
 }
-.logo span,
 .stalk a span {
   position: absolute;
   padding: 3px 12px 5px;
@@ -285,11 +286,6 @@ button {
     transform 0.5s var(--ease);
   pointer-events: none;
 }
-.logo span {
-  right: calc(100% + 10px);
-}
-.logo:hover span,
-.logo:focus-visible span,
 .stalk a:hover span,
 .stalk a:focus-visible span {
   opacity: 1;
@@ -598,13 +594,16 @@ html:has(dialog[open]) .cursor {
   transform: translate(-50%, -50%) scale(1.5);
   opacity: 0.6;
 }
+/* over something that opens, the ring becomes a small tag hanging under the pointer */
 .cursor.has-label span {
-  width: 84px;
-  height: 84px;
-  padding: 0 8px 3px;
-  background: rgb(var(--accent));
+  width: 74px;
+  height: 36px;
+  padding-bottom: 2px;
+  border-radius: 999px;
+  background: rgb(var(--tint));
   border-color: transparent;
-  color: #fff;
+  color: var(--ink);
+  transform: translate(-50%, 24px);
 }
 
 /* ---------- opening ---------- */
@@ -825,6 +824,76 @@ html:has(dialog[open]) .cursor {
   font-size: 18px;
   line-height: 1.4;
 }
+/* opens a case study: the round end floods the whole button when it is pointed at */
+.peek {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 5px 5px 5px 22px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1;
+  transition: color 0.35s;
+}
+.peek > span {
+  padding-bottom: 2px;
+}
+.peek i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #fff;
+}
+.peek i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  transition: transform 0.6s var(--ease);
+}
+.peek svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s var(--ease);
+}
+.hang:has(.hang__shots:hover) .peek,
+.peek:hover,
+.peek:focus-visible {
+  color: #fff;
+}
+.hang:has(.hang__shots:hover) .peek i::before,
+.peek:hover i::before,
+.peek:focus-visible i::before {
+  transform: scale(6);
+}
+.hang:has(.hang__shots:hover) .peek svg,
+.peek:hover svg,
+.peek:focus-visible svg {
+  transform: rotate(45deg);
+}
+.peek:active {
+  scale: 0.97;
+}
+.hang--tall .hang__shots {
+  width: min(100%, 320px);
+}
 .rope {
   display: none;
 }
@@ -929,6 +998,22 @@ html:has(dialog[open]) .cursor {
   left: 5vw;
   bottom: 7vh;
   width: min(34em, 80%);
+}
+/* a tall cloth has its words beside it, not under it */
+.is-rail .hang--tall {
+  --h: 64vh;
+  display: flex;
+  gap: 3vw;
+}
+.is-rail .hang--tall .hang__shots {
+  align-self: flex-start;
+  width: auto;
+}
+.is-rail .hang--tall .hang__text {
+  position: static;
+  align-self: flex-end;
+  width: 19em;
+  margin-bottom: 7vh;
 }
 .is-rail .track__end {
   width: 52vw;

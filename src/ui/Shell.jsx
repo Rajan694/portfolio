@@ -97,8 +97,7 @@ export function Nav() {
 
   return (
     <header className="nav">
-      <button className="logo" type="button" onClick={show} aria-haspopup="dialog" data-magnet>
-        <span>Menu</span>
+      <button className="logo" type="button" onClick={show} aria-label="Menu" aria-haspopup="dialog" data-magnet>
         <img src="/images/rk-logo-144.webp" alt="" width="116" height="144" decoding="async" />
       </button>
       <dialog

@@ -66,10 +66,12 @@ export const PROJECTS = [
       { label: env.VITE_SONARE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: env.VITE_SONARE_URL },
       { label: 'GitHub', href: gh + 'sonare' },
     ],
+    // shot: the whole picture, in the case study. cover: the part of it that hangs on the line
     shot: '/images/projects/linux-nowplaying-1440.webp',
     alt: 'Sonare desktop app playing a song, with album art and synced lyrics',
     shot2: '/images/projects/android-nowplaying-720.webp',
     alt2: 'Sonare on Android, now playing screen',
+    cover: { src: '/images/projects/linux-nowplaying-1440.webp', w: 1440, h: 900 },
     short: 'A music player for Android, Linux, Windows and the web. No ads, no tracking, offline downloads and synced lyrics.',
     hook: 'Its backend runs on spare Android phones. If one fails, a standby phone takes over, then the PC.',
     study: {
@@ -104,6 +106,7 @@ export const PROJECTS = [
     ],
     shot: '/images/projects/taskhub-hero.webp',
     alt: 'Task Hub sidebar in VS Code listing project scripts with run buttons',
+    cover: { src: '/images/projects/taskhub-sidebar.webp', w: 374, h: 736, tall: true },
   },
   {
     id: 'wherewasi',
@@ -119,6 +122,7 @@ export const PROJECTS = [
     links: [{ label: 'GitHub', href: gh + 'Git-Commit-Code-Visualizer' }],
     shot: '/images/projects/wherewasi-highlights.webp',
     alt: 'Code editor with the lines from the last commit highlighted in soft colours',
+    cover: { src: '/images/projects/wherewasi-editor.webp', w: 963, h: 516 },
   },
   {
     id: 'cleanpush',
@@ -134,6 +138,7 @@ export const PROJECTS = [
     links: [{ label: 'GitHub', href: gh + 'clean-push' }],
     shot: '/images/projects/cleanpush-leftovers.webp',
     alt: 'Source Control panel listing leftover console.log and TODO lines',
+    cover: { src: '/images/projects/cleanpush-sidebar.webp', w: 420, h: 712, tall: true },
   },
 ];
 
