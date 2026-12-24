@@ -20,7 +20,7 @@ Things to try:
 - Click anywhere for a gust.
 - Drag the dongle to turn it.
 - Click the logo to open the sidebar, with the sections, sound and a pause button.
-- Turn the sound on. Wind, rain and crickets are made in the browser, so there are no audio files.
+- Turn the sound on. Each season has its own: rain, frogs and thunder, then birds, then bees and a dove, then dry rice and finches, then crickets. They fade into each other as you scroll, and all of it is made in the browser, so there are no audio files.
 - Pause the motion to hold everything still.
 
 ## Built with
@@ -50,7 +50,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The dev server proxies `/api` to the Express server, so to try the contact form run `npm start` in a second terminal.
+Open <http://localhost:5173>. This watches the code: the page updates in the browser as you save, and the Express server behind the contact form restarts by itself (on port 8788; set `API_PORT` to change it). After changing `.env`, stop it and run it again.
 
 For production:
 
@@ -59,7 +59,7 @@ npm run build
 npm start
 ```
 
-The site runs on <http://localhost:8787>; set `PORT` to change it.
+The site runs on <http://localhost:8787>; set `PORT` to change it. It serves the last build, so changes show up there only after another `npm run build`.
 
 ## Settings
 
@@ -83,7 +83,7 @@ src/
   seasons.js        the five seasons: page colours, and how the rice looks in each
   scroll.js         smooth scroll, and the map from scroll position to season and camera
   cursor.js         the ring that trails the cursor, and buttons that lean towards it
-  sound.js          wind, rain and crickets
+  sound.js          the sound of each season, and the fades between them
   stage/world.js    the canvas: camera, mist, quality steps, and the frame loop
   stage/wind.js     the wind simulation
   stage/field.js    painted distance, ground, water and rice
@@ -96,6 +96,7 @@ src/
   ui/               React sections, header and backdrop
 server/index.js     Express server and the contact form
 scripts/
+  dev.mjs           runs the page and the server together, and watches both
   prerender.mjs     writes the server-rendered HTML and precompresses files
   make-plates.sh    builds the painted backgrounds from the source paintings
   make-stills.mjs   photographs the live field for the first paint and the share image

@@ -20,6 +20,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     build: { target: 'es2022', cssCodeSplit: true, assetsInlineLimit: 2048 },
-    server: { proxy: { '/api': 'http://localhost:8787' } },
+    server: { proxy: { '/api': `http://localhost:${process.env.API_PORT || 8787}` } },
   };
 });

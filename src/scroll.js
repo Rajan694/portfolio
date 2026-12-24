@@ -111,7 +111,7 @@ function onScroll() {
 export function startScroll() {
   measure();
   if (!store.reduced) {
-    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, anchors: true });
+    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
     lenis.on('scroll', ScrollTrigger.update);
     lenis.on('scroll', onScroll);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -205,8 +205,11 @@ export function lockScroll(on) {
 export function scrollToEl(target, offset = 0) {
   const el = typeof target === 'string' ? document.querySelector(target) : target;
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset, duration: 2.2, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
-  else el.scrollIntoView({ behavior: 'auto' });
+  if (lenis) {
+    // a longer way takes longer, so the field glides past instead of flashing by
+    const screens = Math.abs(el.getBoundingClientRect().top + offset) / window.innerHeight;
+    lenis.scrollTo(el, { offset, duration: Math.min(4.5, 1 + 0.65 * Math.sqrt(screens)), easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2 });
+  } else el.scrollIntoView({ behavior: 'auto' });
 }
 
 export { gsap, ScrollTrigger };
