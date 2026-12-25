@@ -6,13 +6,13 @@ My personal site. The page is one walk through a rice field, from monsoon to har
 
 ## What happens as you scroll
 
-| Season | In the air | Page section |
-| --- | --- | --- |
-| Monsoon | Rain, and my name standing in the paddy | Hello |
-| Green | Birds, seeds | Work |
-| Flowering | Petals, butterflies, project screenshots pegged to a line | Projects |
-| Ripe | Falling leaves, a homemade Bluetooth dongle that comes apart | About |
-| Harvest | Straw, and a kite that follows you | Contact |
+| Season    | In the air                                                   | Page section |
+| --------- | ------------------------------------------------------------ | ------------ |
+| Monsoon   | Rain, and my name standing in the paddy                      | Hello        |
+| Green     | Birds, seeds                                                 | Work         |
+| Flowering | Petals, butterflies, project screenshots pegged to a line    | Projects     |
+| Ripe      | Falling leaves, a homemade Bluetooth dongle that comes apart | About        |
+| Harvest   | Straw, and a kite that follows you                           | Contact      |
 
 Things to try:
 
@@ -41,7 +41,7 @@ Things to try:
 
 ## Run it
 
-Needs Node 20.6 or later (for `--env-file-if-exists`).
+Needs Node 20.19 or later (Vite 8 asks for it).
 
 ```bash
 npm install
@@ -49,7 +49,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:5173>. This watches the code: the page updates in the browser as you save, and the Express server behind the contact form restarts by itself (on port 8788; set `API_PORT` to change it). After changing `.env`, stop it and run it again.
+Open <http://localhost:5173>. This runs Vite: the page updates in the browser as you save, and Vite answers the contact form too, so there is no second server. After changing `.env`, stop it and run it again.
 
 For production:
 
@@ -64,13 +64,13 @@ The site runs on <http://localhost:8787>; set `PORT` to change it. It serves the
 
 Everything lives in `.env`. See [`.env.example`](.env.example) for the full list.
 
-| Variable | What it is |
-| --- | --- |
-| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_OPENVSX_URL`, `VITE_MARKETPLACE_URL`, `VITE_SONARE_URL` | Public profile and project links |
-| `VITE_RESUME_URL` | Link to the résumé PDF. Leave it empty to hide the résumé buttons |
-| `VITE_SITE_URL` | The site's address, used for the share-image link |
-| `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` | Contact form mail settings. Without them the form points visitors to LinkedIn |
-| `PORT` | Server port |
+| Variable                                                                                              | What it is                                                                    |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_OPENVSX_URL`, `VITE_MARKETPLACE_URL`, `VITE_SONARE_URL` | Public profile and project links                                              |
+| `VITE_RESUME_URL`                                                                                     | Link to the résumé PDF. Leave it empty to hide the résumé buttons             |
+| `VITE_SITE_URL`                                                                                       | The site's address, used for the share-image link                             |
+| `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`                                                        | Contact form mail settings. Without them the form points visitors to LinkedIn |
+| `PORT`                                                                                                | Server port                                                                   |
 
 `VITE_` values are built into the page, so rebuild after changing one, and never put a secret in one. The rest are read only by the server.
 
@@ -105,21 +105,23 @@ src/
     dongle3d.js     the dongle model
     kite.js         the harvest kite
   styles/index.css  Tailwind's settings: colours, breakpoints and the page's own variants
-server/index.js     Express server and the contact form
+server/
+  index.js          Express server for the built site
+  contact.js        the contact form, used by that server and by `npm run dev`
 scripts/
-  dev.mjs           runs the page and the server together, and watches both
   prerender.mjs     writes the server-rendered HTML and precompresses files
   make-plates.sh    builds the painted backgrounds from the source paintings
   make-stills.mjs   photographs the live field for the first paint and the share image
   remove-watermark.mjs  removes the Gemini sparkle from the source paintings
 ```
 
-`components/icons`, `components/layout`, `components/ui`, `content`, `hooks`, `lib` and `sections` each have an `index.js` that exports what the other folders use, so import from the folder: `import { Button, Rise } from '@/components/ui'`. Two exceptions:
+`components/icons`, `components/layout`, `components/ui`, `content`, `hooks`, `lib` and `sections` each have an `index.js` that exports what the other folders use, so import from the folder: `import { Button, Rise } from '@/components/ui'`. Three exceptions:
 
 - Files in the same folder import each other directly (`./CornerButton`), or the imports would go round in a circle.
 - `scroll.js`, `cursor.js`, `sound.js` and `motionFeatures.js` in `lib/`, and everything in `stage/`, load after the page is up. Import those from their own file; in an `index.js` they would join the first download.
+- The live field, `Backdrop.jsx` and `useSeasonClock.js` import `@/content/seasons`, or every text edit in `data.js` would restart the field while you work.
 
-Styles are Tailwind classes in the components. `@/` in an import means `src/`.
+`npm run format` formats the code with Prettier, and `npm run format:check` only reports. Styles are Tailwind classes in the components. `@/` in an import means `src/`.
 
 ### Changing the look
 

@@ -13,7 +13,10 @@ const App = () => {
   return (
     <LazyMotion features={motionFeatures} strict>
       <MotionConfig reducedMotion="user">
-        <a className="fixed -top-[60px] left-4 z-60 rounded-full bg-ink px-4 py-2.5 text-white underline focus:top-4" href="#work">
+        <a
+          className="fixed -top-[60px] left-4 z-60 rounded-full bg-ink px-4 py-2.5 text-white underline focus:top-4"
+          href="#work"
+        >
           Skip to content
         </a>
         <Backdrop />

@@ -16,7 +16,9 @@ const Contact = () => (
     <Mist as="div" className="pt-[16vh]">
       <Container className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-x-[7vw] gap-y-10 max-lg:grid-cols-1 max-lg:gap-10">
         <div>
-          <p className="max-w-[34em] text-[clamp(19px,1.7vw,25px)] leading-[1.4]">Open to full-stack and AI product roles, and to interesting side projects.</p>
+          <p className="max-w-[34em] text-[clamp(19px,1.7vw,25px)] leading-[1.4]">
+            Open to full-stack and AI product roles, and to interesting side projects.
+          </p>
           <p className="mt-7 flex flex-wrap gap-x-6.5 gap-y-2.5 text-[20px]">
             <TextLink href={LINKS.linkedin} away>
               LinkedIn

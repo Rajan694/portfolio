@@ -7,7 +7,10 @@ const gh = github + '/';
 const extension = (slug, repo = slug) => {
   const publisher = env.VITE_OPENVSX_URL.replace(/\/$/, '').split('/').pop();
   return [
-    { label: 'Install from the VS Code Marketplace', href: `https://marketplace.visualstudio.com/items?itemName=${publisher}.${slug}` },
+    {
+      label: 'Install from the VS Code Marketplace',
+      href: `https://marketplace.visualstudio.com/items?itemName=${publisher}.${slug}`,
+    },
     { label: 'Install from Open VSX', href: `https://open-vsx.org/extension/${publisher}/${slug}` },
     { label: 'GitHub', href: gh + repo },
   ];
@@ -42,9 +45,38 @@ export const WORK = {
       text: 'Built a multi-agent AI dashboard builder, then made it fast.',
       hard: 'The hard part was trusting the agents: one malformed answer could break a whole dashboard, and a model gives a different answer each time. So every agent has a strict contract for its tools, its output is checked before the next one uses it, and a failed step retries or falls back.',
       nums: [
-        { about: true, n: 50, unit: '%', label: 'less manual analysis', from: 100, to: 50, was: '4 hours a report', now: '2 hours', ratio: 'Where an hour went before, about 30 minutes go now.' },
-        { n: 80, unit: '%', label: 'lower load latency', from: 100, to: 20, was: '6 s', now: '1.2 s', ratio: 'For every 10 seconds of waiting before, there are 2 now.' },
-        { about: true, n: 40, unit: '%', label: 'faster chart rendering', from: 140, to: 100, was: '1.4 s a chart', now: '1 s', ratio: 'In the time 10 charts took before, about 14 are drawn now.' },
+        {
+          about: true,
+          n: 50,
+          unit: '%',
+          label: 'less manual analysis',
+          from: 100,
+          to: 50,
+          was: '4 hours a report',
+          now: '2 hours',
+          ratio: 'Where an hour went before, about 30 minutes go now.',
+        },
+        {
+          n: 80,
+          unit: '%',
+          label: 'lower load latency',
+          from: 100,
+          to: 20,
+          was: '6 s',
+          now: '1.2 s',
+          ratio: 'For every 10 seconds of waiting before, there are 2 now.',
+        },
+        {
+          about: true,
+          n: 40,
+          unit: '%',
+          label: 'faster chart rendering',
+          from: 140,
+          to: 100,
+          was: '1.4 s a chart',
+          now: '1 s',
+          ratio: 'In the time 10 charts took before, about 14 are drawn now.',
+        },
       ],
     },
     {
@@ -54,14 +86,38 @@ export const WORK = {
       hard: 'The hard part was the three-way chat: a customer, an agent and an AI assistant all writing in one live conversation. Every message had to reach all three at once over WebSockets, in one session that keeps track of who is in it.',
       nums: [
         { n: 12, unit: '+', label: 'feature modules shipped, all in one healthcare platform' },
-        { n: 35, unit: '%+', label: 'fewer repeat API calls, with RTK Query', from: 100, to: 65, was: '200 a session', now: '130', ratio: 'Of every 100 requests sent before, 65 or fewer are sent now.' },
+        {
+          n: 35,
+          unit: '%+',
+          label: 'fewer repeat API calls, with RTK Query',
+          from: 100,
+          to: 65,
+          was: '200 a session',
+          now: '130',
+          ratio: 'Of every 100 requests sent before, 65 or fewer are sent now.',
+        },
       ],
     },
   ],
   skills: [
-    'TypeScript', 'JavaScript', 'SQL', 'React', 'Redux Toolkit + RTK Query', 'Tailwind CSS', 'ECharts',
-    'Node.js + Express', 'REST + GraphQL', 'WebSockets', 'Prisma', 'PostgreSQL', 'Redis', 'DynamoDB',
-    'AWS (EC2, Lambda)', 'Docker', 'Multi-agent LLM apps', 'GitLab',
+    'TypeScript',
+    'JavaScript',
+    'SQL',
+    'React',
+    'Redux Toolkit + RTK Query',
+    'Tailwind CSS',
+    'ECharts',
+    'Node.js + Express',
+    'REST + GraphQL',
+    'WebSockets',
+    'Prisma',
+    'PostgreSQL',
+    'Redis',
+    'DynamoDB',
+    'AWS (EC2, Lambda)',
+    'Docker',
+    'Multi-agent LLM apps',
+    'GitLab',
   ],
 };
 
@@ -88,7 +144,8 @@ export const PROJECTS = [
     shot2: '/images/projects/android-nowplaying-720.webp',
     alt2: 'Sonare on Android, now playing screen',
     cover: { src: '/images/projects/linux-nowplaying-1440.webp', w: 1440, h: 900 },
-    short: 'A music player for Android, Linux, Windows and the web. No ads, no tracking, offline downloads and synced lyrics.',
+    short:
+      'A music player for Android, Linux, Windows and the web. No ads, no tracking, offline downloads and synced lyrics.',
     hook: 'Its backend runs on spare Android phones. If one fails, a standby phone takes over, then the PC.',
     study: {
       role: 'Solo: design, apps, API and infrastructure',
@@ -159,9 +216,21 @@ export const PROJECTS = [
 ];
 
 export const EARLY = [
-  { name: 'opencode-nvidia-sync', text: 'A command-line tool that keeps OpenCode on the fastest NVIDIA models.', href: gh + 'opencode-nvidia-sync' },
-  { name: 'Playlist downloaders', text: 'Where Sonare started: a UI downloader, a terminal-only one, and a YouTube video downloader.', href: gh + 'Playlist-downloader-by-UI' },
-  { name: 'Python mini apps', text: 'A translator, text-to-speech, a notepad, a calculator and an autotyper.', href: gh + '?tab=repositories' },
+  {
+    name: 'opencode-nvidia-sync',
+    text: 'A command-line tool that keeps OpenCode on the fastest NVIDIA models.',
+    href: gh + 'opencode-nvidia-sync',
+  },
+  {
+    name: 'Playlist downloaders',
+    text: 'Where Sonare started: a UI downloader, a terminal-only one, and a YouTube video downloader.',
+    href: gh + 'Playlist-downloader-by-UI',
+  },
+  {
+    name: 'Python mini apps',
+    text: 'A translator, text-to-speech, a notepad, a calculator and an autotyper.',
+    href: gh + '?tab=repositories',
+  },
 ];
 
 export const ABOUT = {

@@ -1,5 +1,15 @@
 // The harvest kite. It chases the cursor on a loose string, with a paper tail that follows its path.
-import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, PlaneGeometry, ShaderMaterial, Sphere, Vector3 } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DoubleSide,
+  DynamicDrawUsage,
+  Mesh,
+  PlaneGeometry,
+  ShaderMaterial,
+  Sphere,
+  Vector3,
+} from 'three';
 
 const D = 7; // metres from the camera
 const TAIL = 26;
@@ -25,7 +35,8 @@ const strip = (n, frag, uniforms) => {
       depthWrite: false,
       side: DoubleSide,
       uniforms,
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
+      vertexShader:
+        'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
       fragmentShader: frag,
     }),
   );
@@ -84,7 +95,11 @@ export const createKite = (scene, lens, wind) => {
      void main(){ float k = step(.5, fract(vUv.x * 7.)); gl_FragColor = vec4(mix(vec3(.78, .27, .13), vec3(.99, .92, .78), k), uShow * smoothstep(1., .8, abs(vUv.y))); }`,
     uniforms,
   );
-  const line = strip(LINE, 'precision highp float; varying vec2 vUv; uniform float uShow; void main(){ gl_FragColor = vec4(.3, .22, .16, uShow * .5 * (1. - vUv.x * .55)); }', uniforms);
+  const line = strip(
+    LINE,
+    'precision highp float; varying vec2 vUv; uniform float uShow; void main(){ gl_FragColor = vec4(.3, .22, .16, uShow * .5 * (1. - vUv.x * .55)); }',
+    uniforms,
+  );
   scene.add(line.mesh, tail.mesh, body);
 
   let x = 1.5;
@@ -144,7 +159,7 @@ export const createKite = (scene, lens, wind) => {
         const p = pts[i];
         const q = pts[i - 1];
         const f = i / TAIL;
-        if (still) p[0] = q[0], p[1] = q[1];
+        if (still) ((p[0] = q[0]), (p[1] = q[1]));
         p[0] += (0.5 + gust * 0.9 + Math.sin(t * 3.4 - i * 0.5) * 0.35) * f * dt;
         p[1] += (-0.95 + Math.cos(t * 3.1 - i * 0.55) * 0.9 * f) * dt;
         const dx = p[0] - q[0];

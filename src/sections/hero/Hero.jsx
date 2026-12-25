@@ -36,8 +36,16 @@ const Hero = () => (
           {HERO.line}
         </p>
         {/* on a phone, contact and rain sit side by side below the first button */}
-        <div className="flex flex-none gap-2.5 max-sm:portrait:grid max-sm:portrait:grid-cols-[auto_auto]" data-hero-cta>
-          <Button size="hero" className="max-sm:portrait:col-span-full max-sm:portrait:justify-self-start" href="#projects" onClick={(e) => go(e, '#projects')}>
+        <div
+          className="flex flex-none gap-2.5 max-sm:portrait:grid max-sm:portrait:grid-cols-[auto_auto]"
+          data-hero-cta
+        >
+          <Button
+            size="hero"
+            className="max-sm:portrait:col-span-full max-sm:portrait:justify-self-start"
+            href="#projects"
+            onClick={(e) => go(e, '#projects')}
+          >
             See my projects
           </Button>
           <Button variant="light" size="hero" href="#contact" onClick={(e) => go(e, '#contact')}>

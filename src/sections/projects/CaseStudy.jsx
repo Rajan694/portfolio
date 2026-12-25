@@ -106,7 +106,10 @@ const CaseStudy = ({ project: p, onClose, onNext }) => {
           data-lenis-prevent
         >
           <Bar kind={p.kind} onClose={close} />
-          <h2 id="sheet-title" className="text-[clamp(48px,6vw,84px)] leading-[0.95] font-bold tracking-[-0.02em] text-balance text-ink">
+          <h2
+            id="sheet-title"
+            className="text-[clamp(48px,6vw,84px)] leading-[0.95] font-bold tracking-[-0.02em] text-balance text-ink"
+          >
             {p.name}
           </h2>
           <p className="mt-4 mb-7 max-w-[34em] text-[18px] text-ink">{p.study ? p.short : p.tag}</p>

@@ -42,7 +42,10 @@ const Backdrop = () => {
           ))}
         </div>
       ) : null}
-      <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 gl:opacity-100 no-gl:hidden" ref={field} />
+      <div
+        className="absolute inset-0 opacity-0 transition-opacity duration-1000 gl:opacity-100 no-gl:hidden"
+        ref={field}
+      />
     </div>
   );
 };

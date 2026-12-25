@@ -29,7 +29,9 @@ const Part = ({ id, label, left }) => (
       className={cn(
         'absolute bottom-[calc(var(--line)+4px)] left-0 text-[19px] leading-[1.15] font-[650] whitespace-nowrap text-ink short:landscape:text-[15px]',
         'upright:top-0 upright:bottom-auto upright:w-[5.6em] upright:translate-x-0 upright:-translate-y-1/2 upright:text-[16px] upright:whitespace-normal',
-        left ? 'upright:right-[calc(var(--reach)+6px)] upright:left-auto upright:text-right' : 'upright:left-[calc(var(--reach)+6px)]',
+        left
+          ? 'upright:right-[calc(var(--reach)+6px)] upright:left-auto upright:text-right'
+          : 'upright:left-[calc(var(--reach)+6px)]',
         PARTS[id].name,
       )}
     >
@@ -40,8 +42,14 @@ const Part = ({ id, label, left }) => (
 
 // The homemade dongle. It comes apart as the page scrolls and turns when it is dragged; without WebGL it is a picture.
 const Dongle = ({ dongle: d }) => (
-  <div className="mt-[6vh] h-[340vh] motion-safe:max-sm:portrait:h-[300vh] motion-reduce:h-auto no-gl:h-auto" data-dongle>
-    <div className="sticky top-0 h-svh cursor-grab touch-pan-y overflow-hidden select-none no-gl:relative [&.is-held]:cursor-grabbing" data-dongle-stage>
+  <div
+    className="mt-[6vh] h-[340vh] motion-safe:max-sm:portrait:h-[300vh] motion-reduce:h-auto no-gl:h-auto"
+    data-dongle
+  >
+    <div
+      className="sticky top-0 h-svh cursor-grab touch-pan-y overflow-hidden select-none no-gl:relative [&.is-held]:cursor-grabbing"
+      data-dongle-stage
+    >
       <img
         className="absolute top-[46%] left-1/2 w-[min(620px,84vw)] -translate-1/2 rounded-[14px] gl:opacity-0 no-gl:landscape:right-edge no-gl:landscape:left-auto no-gl:landscape:w-[min(620px,52vw)] no-gl:landscape:translate-x-0"
         src={d.img}
@@ -62,7 +70,9 @@ const Dongle = ({ dongle: d }) => (
         className="pointer-events-none absolute inset-x-edge bottom-[7vh] grid max-w-[27em] gap-2 short:landscape:right-5 short:landscape:bottom-[4vh] short:landscape:left-[59vw] short:landscape:gap-[5px]"
         data-dongle-text
       >
-        <h3 className="text-[clamp(28px,3vw,46px)] leading-[1.02] font-bold tracking-[-0.02em] text-balance text-ink short:landscape:text-[22px]">{d.title}</h3>
+        <h3 className="text-[clamp(28px,3vw,46px)] leading-[1.02] font-bold tracking-[-0.02em] text-balance text-ink short:landscape:text-[22px]">
+          {d.title}
+        </h3>
         <p className="short:landscape:text-[15px]">{d.text}</p>
         <p className="text-[15px] text-muted">Illustration</p>
       </div>

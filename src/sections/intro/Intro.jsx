@@ -7,7 +7,10 @@ const Intro = () => (
   <>
     <Mist className="h-[220vh] motion-reduce:h-auto" aria-label="Introduction">
       <div className="sticky top-0 grid h-svh items-center px-edge py-[90px]">
-        <p className="mx-auto max-w-[19em] text-[clamp(32px,5.1vw,84px)] leading-[1.06] font-[680] tracking-[-0.035em] text-ink" data-read>
+        <p
+          className="mx-auto max-w-[19em] text-[clamp(32px,5.1vw,84px)] leading-[1.06] font-[680] tracking-[-0.035em] text-ink"
+          data-read
+        >
           {INTRO.split(' ').map((w, i) => (
             <Fragment key={i}>
               <span>{w}</span>{' '}

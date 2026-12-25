@@ -2,7 +2,12 @@ import { cn } from '@/lib';
 import StudyHeading from './StudyHeading';
 
 const Box = ({ name, text, active }) => (
-  <div className={cn('rounded-[10px] border bg-white/65 px-3.5 py-3', active ? 'border-accent shadow-[0_0_0_3px_rgb(var(--accent)/0.15)]' : 'border-[rgb(21_23_26/0.1)]')}>
+  <div
+    className={cn(
+      'rounded-[10px] border bg-white/65 px-3.5 py-3',
+      active ? 'border-accent shadow-[0_0_0_3px_rgb(var(--accent)/0.15)]' : 'border-[rgb(21_23_26/0.1)]',
+    )}
+  >
     <b className="block text-[14.5px] text-ink">{name}</b>
     <span>{text}</span>
   </div>

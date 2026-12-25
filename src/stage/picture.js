@@ -4,7 +4,11 @@ import { LinearFilter, LinearMipmapLinearFilter, NoColorSpace, Texture, TextureL
 const decode = async (url) => {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url} answered ${r.status}`);
-  const image = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const image = await createImageBitmap(await r.blob(), {
+    imageOrientation: 'flipY',
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+  });
   const t = new Texture(image);
   t.flipY = false; // the bitmap is turned already
   t.needsUpdate = true;

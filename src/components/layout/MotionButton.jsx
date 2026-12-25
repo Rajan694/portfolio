@@ -11,7 +11,13 @@ const MotionButton = () => {
   }, []);
   const label = still ? 'Resume motion' : 'Pause motion';
   return (
-    <CornerButton late className="motion-reduce:hidden" onClick={() => setStill(!still)} aria-label={label} title={label}>
+    <CornerButton
+      late
+      className="motion-reduce:hidden"
+      onClick={() => setStill(!still)}
+      aria-label={label}
+      title={label}
+    >
       <MotionIcon still={still} />
     </CornerButton>
   );

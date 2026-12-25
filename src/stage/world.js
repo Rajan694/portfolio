@@ -1,7 +1,18 @@
 // One canvas behind the page: the field seen through one camera, the mist that rolls over it under the text,
 // and everything the wind carries. GSAP's ticker drives it, right after Lenis has moved the page.
 import {
-  LinearFilter, Mesh, NeutralToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
+  LinearFilter,
+  Mesh,
+  NeutralToneMapping,
+  OrthographicCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 import { dipAt, gsap, layout, railAt, skyAt, walkAt } from '@/lib/scroll';
 import { blend, SEASONS } from '@/content/seasons'; // not the barrel: a text edit in data.js would restart the field
@@ -98,23 +109,54 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
   const flatCam = new OrthographicCamera(0, 1, 0, 1, -10, 10);
   const quad = new PlaneGeometry(2, 2);
   const mixU = {
-    uField: { value: null }, uSoft: { value: null }, uWind: { value: wind.texture }, uBand: { value: [new Vector4(2, 3, 0, 0.3), new Vector4(2, 3, 0, 0.3)] },
-    uTint: { value: new Vector3(1, 1, 1) }, uTime: { value: 0 }, uAspect: { value: 1 }, uDrift: { value: 0 }, uAny: { value: 0 }, uClear: { value: 1 },
+    uField: { value: null },
+    uSoft: { value: null },
+    uWind: { value: wind.texture },
+    uBand: { value: [new Vector4(2, 3, 0, 0.3), new Vector4(2, 3, 0, 0.3)] },
+    uTint: { value: new Vector3(1, 1, 1) },
+    uTime: { value: 0 },
+    uAspect: { value: 1 },
+    uDrift: { value: 0 },
+    uAny: { value: 0 },
+    uClear: { value: 1 },
   };
-  const page = new Mesh(quad, new ShaderMaterial({ vertexShader: flat, fragmentShader: mixFrag, uniforms: mixU, depthTest: false, depthWrite: false }));
+  const page = new Mesh(
+    quad,
+    new ShaderMaterial({
+      vertexShader: flat,
+      fragmentShader: mixFrag,
+      uniforms: mixU,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
   page.frustumCulled = false;
   page.renderOrder = -100;
   flatScene.add(page);
   const motes = createMotes(flatScene, wind, { phone });
   const rain = createRain(flatScene, wind, { phone });
   const ribbons = createRibbons(flatScene, wind, { phone });
-  const cloths = phone ? null : createCloths(flatScene, wind, [...document.querySelectorAll('[data-cloth]')], { renderer, maxAniso });
+  const cloths = phone
+    ? null
+    : createCloths(flatScene, wind, [...document.querySelectorAll('[data-cloth]')], { renderer, maxAniso });
 
   // blur
   const passScene = new Scene();
   const passU = { uMap: { value: null }, uStep: { value: new Vector2() } };
-  const down = new ShaderMaterial({ vertexShader: flat, fragmentShader: downFrag, uniforms: passU, depthTest: false, depthWrite: false });
-  const blur = new ShaderMaterial({ vertexShader: flat, fragmentShader: blurFrag, uniforms: passU, depthTest: false, depthWrite: false });
+  const down = new ShaderMaterial({
+    vertexShader: flat,
+    fragmentShader: downFrag,
+    uniforms: passU,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const blur = new ShaderMaterial({
+    vertexShader: flat,
+    fragmentShader: blurFrag,
+    uniforms: passU,
+    depthTest: false,
+    depthWrite: false,
+  });
   const pass = new Mesh(quad, down);
   pass.frustumCulled = false;
   passScene.add(pass);
@@ -125,7 +167,20 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
   const s2 = new WebGLRenderTarget(2, 2, opts);
 
   // quality steps down until frames are quick enough
-  const LEVELS = phone ? [[1.6, 1], [1.3, 0.85], [1, 0.65], [0.8, 0.5]] : [[1.6, 1], [1.3, 0.9], [1.05, 0.75], [0.85, 0.55], [0.65, 0.4]];
+  const LEVELS = phone
+    ? [
+        [1.6, 1],
+        [1.3, 0.85],
+        [1, 0.65],
+        [0.8, 0.5],
+      ]
+    : [
+        [1.6, 1],
+        [1.3, 0.9],
+        [1.05, 0.75],
+        [0.85, 0.55],
+        [0.65, 0.4],
+      ];
   let level = 0;
   let W = 1;
   let H = 1;
@@ -186,7 +241,13 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
         const steps = Math.min(5, 1 + Math.floor((v * dt) / 0.07));
         for (let i = 1; i <= steps; i++) {
           const f = i / steps;
-          wind.splat((seen.x + (p.x - seen.x) * f) / W, 1 - (seen.y + (p.y - seen.y) * f) / H, (dx * k) / steps, (-dy * k) / steps, 0.12);
+          wind.splat(
+            (seen.x + (p.x - seen.x) * f) / W,
+            1 - (seen.y + (p.y - seen.y) * f) / H,
+            (dx * k) / steps,
+            (-dy * k) / steps,
+            0.12,
+          );
         }
       }
     }
@@ -290,7 +351,7 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
     mixU.uAny.value = misty ? 1 : 0;
     mixU.uClear.value = clearer;
     mixU.uTime.value = t;
-    mixU.uDrift.value = -y / H * 0.35;
+    mixU.uDrift.value = (-y / H) * 0.35;
     const tint = blend('tint', season);
     mixU.uTint.value.set(tint[0] / 255, tint[1] / 255, tint[2] / 255);
 
@@ -387,7 +448,10 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
     try {
       const style = h1 && getComputedStyle(h1);
       const dongleParts = import('./dongle3d');
-      await Promise.all([field.load(0), h1 && document.fonts.load(`${style.fontWeight} 40px ${style.fontFamily}`, 'RAJAN KUMAR')]);
+      await Promise.all([
+        field.load(0),
+        h1 && document.fonts.load(`${style.fontWeight} 40px ${style.fontFamily}`, 'RAJAN KUMAR'),
+      ]);
       if (stopped) return;
       const i = Math.floor(clamp(store.seasonTarget, 0, 3));
       if (i > 0) await Promise.all([field.load(i), field.load(i + 1)]);
@@ -457,7 +521,20 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
     renderer.dispose();
     renderer.forceContextLoss(); // a browser allows only a few at a time
   };
-  if (import.meta.env.DEV) window.__world = { renderer, lens, field, wind, get level() { return level; }, set level(v) { level = v; resize(); } };
+  if (import.meta.env.DEV)
+    window.__world = {
+      renderer,
+      lens,
+      field,
+      wind,
+      get level() {
+        return level;
+      },
+      set level(v) {
+        level = v;
+        resize();
+      },
+    };
   store.wind = wind;
   resize();
   begin();

@@ -3,8 +3,21 @@
 // rice is geometry, planted in rows that repeat as the camera moves forward. In between, simpler plants run on
 // into the painting and thin out in ragged patches, so there is no line where one stops and the other starts.
 import {
-  BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry,
-  ClampToEdgeWrapping, MirroredRepeatWrapping, Scene, ShaderMaterial, Sphere, Texture, Vector2, Vector3, Vector4, DoubleSide,
+  BufferAttribute,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  PlaneGeometry,
+  ClampToEdgeWrapping,
+  MirroredRepeatWrapping,
+  Scene,
+  ShaderMaterial,
+  Sphere,
+  Texture,
+  Vector2,
+  Vector3,
+  Vector4,
+  DoubleSide,
 } from 'three';
 import { GUST, NOISE, TURN } from './glsl';
 import { F, HORIZON, KEPT, PHONE_X, RATIO } from './lens';
@@ -337,12 +350,24 @@ export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso =
   const scene = new Scene();
   const blank = new Texture();
   const shared = {
-    uA: { value: blank }, uB: { value: blank }, uMix: { value: 0 },
+    uA: { value: blank },
+    uB: { value: blank },
+    uMix: { value: 0 },
     uCrop: { value: phone ? new Vector2(PHONE_X[0], PHONE_X[1]) : new Vector2(0, 1) },
-    uCentre: { value: new Vector2(RATIO / 2, 0.5) }, uZoom: { value: 1 }, uTurnX: { value: 0 }, uCamX: { value: 0 },
-    uAspect: { value: 1 }, uView: { value: 1 }, uH: { value: 1.6 }, uTravel: { value: 0 },
-    uTime: { value: 0 }, uGust: { value: 0.4 }, uWind: { value: wind.texture },
-    uWaterA: { value: 1 }, uWaterB: { value: 1 }, uGrow: { value: 0 },
+    uCentre: { value: new Vector2(RATIO / 2, 0.5) },
+    uZoom: { value: 1 },
+    uTurnX: { value: 0 },
+    uCamX: { value: 0 },
+    uAspect: { value: 1 },
+    uView: { value: 1 },
+    uH: { value: 1.6 },
+    uTravel: { value: 0 },
+    uTime: { value: 0 },
+    uGust: { value: 0.4 },
+    uWind: { value: wind.texture },
+    uWaterA: { value: 1 },
+    uWaterB: { value: 1 },
+    uGrow: { value: 0 },
   };
 
   const ground = new ShaderMaterial({
@@ -352,8 +377,13 @@ export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso =
     depthWrite: false,
     uniforms: {
       ...shared,
-      uSoilA: { value: new Vector3() }, uSoilB: { value: new Vector3() }, uRain: { value: 1 }, uRow: { value: new Vector2(...ROW) },
-      uTitle: { value: blank }, uTitleBox: { value: new Vector4(0, 1, 1, 1) }, uTitleOn: { value: 0 },
+      uSoilA: { value: new Vector3() },
+      uSoilB: { value: new Vector3() },
+      uRain: { value: 1 },
+      uRow: { value: new Vector2(...ROW) },
+      uTitle: { value: blank },
+      uTitleBox: { value: new Vector4(0, 1, 1, 1) },
+      uTitleOn: { value: 0 },
     },
   });
   const quad = new Mesh(new PlaneGeometry(2, 2), ground);
@@ -395,10 +425,16 @@ export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso =
 
   const rice = {
     ...shared,
-    uFormA: { value: new Vector4() }, uFormB: { value: new Vector4() },
-    uRootA: { value: new Vector3() }, uRootB: { value: new Vector3() }, uTipA: { value: new Vector3() }, uTipB: { value: new Vector3() },
-    uEarA: { value: new Vector3() }, uEarB: { value: new Vector3() },
-    uWidth: { value: phone ? 0.0085 : 0.0072 }, uTouch: { value: new Vector4(0, 5, 0, 0.7) },
+    uFormA: { value: new Vector4() },
+    uFormB: { value: new Vector4() },
+    uRootA: { value: new Vector3() },
+    uRootB: { value: new Vector3() },
+    uTipA: { value: new Vector3() },
+    uTipB: { value: new Vector3() },
+    uEarA: { value: new Vector3() },
+    uEarB: { value: new Vector3() },
+    uWidth: { value: phone ? 0.0085 : 0.0072 },
+    uTouch: { value: new Vector4(0, 5, 0, 0.7) },
   };
   const riceMat = (flip, reach = [NEAR, DEPTH], more) =>
     new ShaderMaterial({
@@ -418,14 +454,18 @@ export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso =
   mirror.renderOrder = -5;
   plantsMesh.renderOrder = 0;
   scene.add(mirror, plantsMesh, fringeMesh);
-  for (const k of ['uFormA', 'uFormB', 'uRootA', 'uRootB', 'uTipA', 'uTipB', 'uEarA', 'uEarB']) ground.uniforms[k] = rice[k];
+  for (const k of ['uFormA', 'uFormB', 'uRootA', 'uRootB', 'uTipA', 'uTipB', 'uEarA', 'uEarB'])
+    ground.uniforms[k] = rice[k];
 
   // the paintings arrive one by one, the first season first
   const textures = [];
   const load = (i) =>
-    (textures[i] ||= picture(plate(i, phone), { renderer, anisotropy: maxAniso, wrapS: ClampToEdgeWrapping, wrapT: MirroredRepeatWrapping }).then(
-      (t) => (textures[i].ready = t),
-    ));
+    (textures[i] ||= picture(plate(i, phone), {
+      renderer,
+      anisotropy: maxAniso,
+      wrapS: ClampToEdgeWrapping,
+      wrapT: MirroredRepeatWrapping,
+    }).then((t) => (textures[i].ready = t)));
 
   let pair = '';
   const setSeason = (s) => {
@@ -440,7 +480,10 @@ export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso =
     shared.uB.value = b;
     const A = SEASONS[i];
     const B = SEASONS[i + 1];
-    for (const [k, S] of [['A', A], ['B', B]]) {
+    for (const [k, S] of [
+      ['A', A],
+      ['B', B],
+    ]) {
       ground.uniforms['uSoil' + k].value.copy(rgb(S.soil));
       shared['uWater' + k].value = S.water;
       rice['uForm' + k].value.set(S.rice.height, S.rice.spread, S.rice.grain, S.rice.droop);

@@ -14,7 +14,10 @@ const Ear = () => (
 // right: the leaf grows on the right side of the stalk. scroll.js moves --at to where the section really starts
 const Leaf = ({ href, label, at, right }) => (
   <a
-    className={cn('group/leaf absolute bottom-[calc(var(--at)*100%)] -mb-1 flex h-6 items-center no-underline', right ? 'left-1/2' : 'right-1/2')}
+    className={cn(
+      'group/leaf absolute bottom-[calc(var(--at)*100%)] -mb-1 flex h-6 items-center no-underline',
+      right ? 'left-1/2' : 'right-1/2',
+    )}
     href={href}
     data-to={href}
     onClick={(e) => go(e, href)}
@@ -23,7 +26,9 @@ const Leaf = ({ href, label, at, right }) => (
     <StalkLeaf
       className={cn(
         'h-[13px] w-6 transition-transform duration-500 ease-soft',
-        right ? 'origin-[50%_80%] -scale-x-100' : 'origin-[100%_80%] group-hover/leaf:scale-125 group-hover/leaf:rotate-8',
+        right
+          ? 'origin-[50%_80%] -scale-x-100'
+          : 'origin-[100%_80%] group-hover/leaf:scale-125 group-hover/leaf:rotate-8',
       )}
     />
     <span

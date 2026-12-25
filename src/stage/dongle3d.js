@@ -1,9 +1,34 @@
 // The homemade Bluetooth dongle, modelled from its picture. It comes apart as the page scrolls:
 // the jack cap, the shell with its USB-C port, the vape battery, the neckband's board, the base.
 import {
-  BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType,
-  LatheGeometry, LinearFilter, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, SRGBColorSpace, Scene,
-  ShaderMaterial, Shape, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderTarget,
+  BoxGeometry,
+  CanvasTexture,
+  CatmullRomCurve3,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  ExtrudeGeometry,
+  Group,
+  HalfFloatType,
+  LatheGeometry,
+  LinearFilter,
+  Mesh,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  PMREMGenerator,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Quaternion,
+  SRGBColorSpace,
+  Scene,
+  ShaderMaterial,
+  Shape,
+  TorusGeometry,
+  TubeGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderTarget,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -27,7 +52,10 @@ const turned = (corners, seg = 72) => {
     pts.push(p.clone().addScaledVector(a, 1.02));
     for (let k = 0; k <= 6; k++) {
       const t = k / 6;
-      const q = p.clone().add(a).multiplyScalar((1 - t) * (1 - t));
+      const q = p
+        .clone()
+        .add(a)
+        .multiplyScalar((1 - t) * (1 - t));
       q.addScaledVector(p, 2 * t * (1 - t)).addScaledVector(p.clone().add(c), t * t);
       pts.push(q);
     }
@@ -50,7 +78,13 @@ const slab = (w, h, r, depth, bevel = 0.006) => {
   s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI);
   s.lineTo(-x, -y + r);
   s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
-  return new ExtrudeGeometry(s, { depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 12 });
+  return new ExtrudeGeometry(s, {
+    depth,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+    curveSegments: 12,
+  });
 };
 
 const boardTexture = () => {
@@ -117,7 +151,12 @@ export const createDongle = (renderer, { onChange }) => {
   scene.add(key, rim);
   const camera = new PerspectiveCamera(24, 1, 0.1, 60);
 
-  const white = new MeshPhysicalMaterial({ color: 0xeeece6, roughness: 0.46, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+  const white = new MeshPhysicalMaterial({
+    color: 0xeeece6,
+    roughness: 0.46,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.5,
+  });
   const inner = new MeshStandardMaterial({ color: 0xc9c6bd, roughness: 0.8, side: DoubleSide });
   const steel = new MeshStandardMaterial({ color: 0xc4c8cb, metalness: 1, roughness: 0.24 });
   const gold = new MeshStandardMaterial({ color: 0xe2b04a, metalness: 1, roughness: 0.22 });
@@ -135,16 +174,64 @@ export const createDongle = (renderer, { onChange }) => {
 
   // cap with the jack
   const top = new Group();
-  add(top, turned([[0, CAP], [R, CAP, 0.055], [R, 0.012, 0.01], [R - 0.03, 0, 0], [0, 0]]), white);
-  add(top, turned([[0.13, 0.022], [0.23, 0.022, 0.008], [0.23, 0]]), steel, 0, CAP, 0);
-  add(top, turned([[0.075, 0.11], [0.125, 0.11, 0.012], [0.125, 0]]), gold, 0, CAP, 0);
-  add(top, new CylinderGeometry(0.076, 0.076, 0.1, 40, 1, true), new MeshStandardMaterial({ color: 0x9a7426, metalness: 1, roughness: 0.4, side: DoubleSide }), 0, CAP + 0.058, 0);
+  add(
+    top,
+    turned([
+      [0, CAP],
+      [R, CAP, 0.055],
+      [R, 0.012, 0.01],
+      [R - 0.03, 0, 0],
+      [0, 0],
+    ]),
+    white,
+  );
+  add(
+    top,
+    turned([
+      [0.13, 0.022],
+      [0.23, 0.022, 0.008],
+      [0.23, 0],
+    ]),
+    steel,
+    0,
+    CAP,
+    0,
+  );
+  add(
+    top,
+    turned([
+      [0.075, 0.11],
+      [0.125, 0.11, 0.012],
+      [0.125, 0],
+    ]),
+    gold,
+    0,
+    CAP,
+    0,
+  );
+  add(
+    top,
+    new CylinderGeometry(0.076, 0.076, 0.1, 40, 1, true),
+    new MeshStandardMaterial({ color: 0x9a7426, metalness: 1, roughness: 0.4, side: DoubleSide }),
+    0,
+    CAP + 0.058,
+    0,
+  );
   add(top, new CylinderGeometry(0.076, 0.076, 0.01, 40), dark, 0, CAP + 0.012, 0);
 
   // shell with the USB-C port
   const shell = new Group();
   const h = SHELL / 2;
-  add(shell, turned([[R - 0.05, h], [R, h, 0.012], [R, -h, 0.012], [R - 0.05, -h]]), white);
+  add(
+    shell,
+    turned([
+      [R - 0.05, h],
+      [R, h, 0.012],
+      [R, -h, 0.012],
+      [R - 0.05, -h],
+    ]),
+    white,
+  );
   add(shell, new CylinderGeometry(R - 0.05, R - 0.05, SHELL, 72, 1, true), inner);
   add(shell, slab(0.4, 0.21, 0.075, 0.09, 0.008), white, 0, -0.42, 0.405);
   add(shell, slab(0.29, 0.115, 0.057, 0.012, 0.005), steel, 0, -0.42, 0.5);
@@ -153,17 +240,38 @@ export const createDongle = (renderer, { onChange }) => {
 
   // battery out of a used vape
   const cell = new Group();
-  add(cell, turned([[0, 0.44], [0.345, 0.44, 0.03], [0.345, -0.44, 0.03], [0, -0.44]]), wrap);
+  add(
+    cell,
+    turned([
+      [0, 0.44],
+      [0.345, 0.44, 0.03],
+      [0.345, -0.44, 0.03],
+      [0, -0.44],
+    ]),
+    wrap,
+  );
   add(cell, new CylinderGeometry(0.3, 0.3, 0.012, 56), steel, 0, 0.443, 0);
   add(cell, new CylinderGeometry(0.11, 0.12, 0.04, 40), steel, 0, 0.462, 0);
   add(cell, new CylinderGeometry(0.3, 0.3, 0.012, 56), steel, 0, -0.443, 0);
-  const band = add(cell, new CylinderGeometry(0.3475, 0.3475, 0.05, 56, 1, true), new MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.5 }), 0, 0.27, 0);
+  const band = add(
+    cell,
+    new CylinderGeometry(0.3475, 0.3475, 0.05, 56, 1, true),
+    new MeshStandardMaterial({ color: 0xf1ede2, roughness: 0.5 }),
+    0,
+    0.27,
+    0,
+  );
   band.renderOrder = 1;
   // its leads stretch as the parts move away from each other
   const leads = new Group();
   leads.position.y = -0.45;
   const lead = (x, mat) => {
-    const pts = [[x, 0, 0.05], [x * 1.6, -0.3, 0.12], [x * 0.7, -0.68, 0.02], [x * 1.1, -1, 0.05]].map((p) => new Vector3(...p));
+    const pts = [
+      [x, 0, 0.05],
+      [x * 1.6, -0.3, 0.12],
+      [x * 0.7, -0.68, 0.02],
+      [x * 1.1, -1, 0.05],
+    ].map((p) => new Vector3(...p));
     add(leads, new TubeGeometry(new CatmullRomCurve3(pts), 40, 0.016, 10), mat);
   };
   lead(-0.12, red);
@@ -176,11 +284,22 @@ export const createDongle = (renderer, { onChange }) => {
   add(board, new BoxGeometry(0.2, 0.15, 0.04), chip, 0, 0.0, 0.035);
   add(board, new BoxGeometry(0.09, 0.07, 0.03), chip, 0.22, -0.05, 0.03);
   add(board, new BoxGeometry(0.05, 0.11, 0.03), steel, -0.22, -0.02, 0.03);
-  for (let i = 0; i < 5; i++) add(board, new BoxGeometry(0.03, 0.018, 0.02), i % 2 ? gold : inner, -0.13 + i * 0.065, -0.115, 0.027);
+  for (let i = 0; i < 5; i++)
+    add(board, new BoxGeometry(0.03, 0.018, 0.02), i % 2 ? gold : inner, -0.13 + i * 0.065, -0.115, 0.027);
 
   // base
   const base = new Group();
-  add(base, turned([[0, 0], [R - 0.03, 0], [R, -0.012, 0.01], [R, -CAP, 0.055], [0, -CAP]]), white);
+  add(
+    base,
+    turned([
+      [0, 0],
+      [R - 0.03, 0],
+      [R, -0.012, 0.01],
+      [R, -CAP, 0.055],
+      [0, -CAP],
+    ]),
+    white,
+  );
   add(base, new TorusGeometry(R - 0.12, 0.018, 12, 64).rotateX(Math.PI / 2), inner, 0, 0.005, 0);
 
   const body = new Group(); // spins about the long axis
@@ -197,9 +316,24 @@ export const createDongle = (renderer, { onChange }) => {
     board: [board, new Vector3(0, 0, 0.05)],
   };
 
-  const target = new WebGLRenderTarget(2, 2, { type: HalfFloatType, samples: 4, minFilter: LinearFilter, magFilter: LinearFilter });
+  const target = new WebGLRenderTarget(2, 2, {
+    type: HalfFloatType,
+    samples: 4,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+  });
   const outU = { uMap: { value: target.texture }, uOn: { value: 1 } };
-  const out = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: outVert, fragmentShader: outFrag, uniforms: outU, transparent: true, depthTest: false, depthWrite: false }));
+  const out = new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      vertexShader: outVert,
+      fragmentShader: outFrag,
+      uniforms: outU,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
   out.frustumCulled = false;
   const outScene = new Scene();
   outScene.add(out);
@@ -305,7 +439,9 @@ export const createDongle = (renderer, { onChange }) => {
       if (e < 0.01) home = null;
       else if (!home) home = { at: Math.round(turn / (Math.PI * 2)) * Math.PI * 2, hand };
       // open, it turns its port to the visitor; dragging still works from there
-      body.rotation.y = home ? mix(turn, home.at + 0.18 + hand - home.hand + (still ? 0 : Math.sin(t * 0.5) * 0.14), smooth(0, 0.8, e)) : turn;
+      body.rotation.y = home
+        ? mix(turn, home.at + 0.18 + hand - home.hand + (still ? 0 : Math.sin(t * 0.5) * 0.14), smooth(0, 0.8, e))
+        : turn;
       // lying down, its cap turns to the visitor, so the jack can be seen and not only its name
       top.quaternion.setFromAxisAngle(Y, -body.rotation.y);
       top.quaternion.multiply(q.setFromAxisAngle(X, flat ? 0.9 * smooth(0.35, 0.95, e) : 0));

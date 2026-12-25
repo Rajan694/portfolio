@@ -17,7 +17,10 @@ const ProjectCard = ({ project: p, onOpen }) => {
       <Rope />
       <button
         type="button"
-        className={cn('relative block cursor-pointer text-left rail:flex rail:items-start rail:gap-[3vw]', tall && 'w-[min(100%,320px)] rail:w-auto rail:self-start')}
+        className={cn(
+          'relative block cursor-pointer text-left rail:flex rail:items-start rail:gap-[3vw]',
+          tall && 'w-[min(100%,320px)] rail:w-auto rail:self-start',
+        )}
         onClick={onOpen}
         data-shots
         data-cursor="Open"
@@ -29,10 +32,14 @@ const ProjectCard = ({ project: p, onOpen }) => {
       <div
         className={cn(
           'grid max-w-[32em] justify-items-start gap-2 [&_p]:text-[18px] [&_p]:leading-[1.4]',
-          tall ? 'rail:mb-[7vh] rail:w-[19em] rail:self-end' : 'rail:absolute rail:bottom-[7vh] rail:left-[5vw] rail:w-[min(34em,80%)]',
+          tall
+            ? 'rail:mb-[7vh] rail:w-[19em] rail:self-end'
+            : 'rail:absolute rail:bottom-[7vh] rail:left-[5vw] rail:w-[min(34em,80%)]',
         )}
       >
-        <h3 className="text-[clamp(34px,3.8vw,60px)] leading-none font-bold tracking-[-0.04em] text-balance text-ink">{p.name}</h3>
+        <h3 className="text-[clamp(34px,3.8vw,60px)] leading-none font-bold tracking-[-0.04em] text-balance text-ink">
+          {p.name}
+        </h3>
         {p.study ? null : <p className="font-[650] text-accent">{p.kind}</p>}
         <p>{p.short || p.tag}</p>
         <PeekButton name={p.name} onClick={onOpen} />

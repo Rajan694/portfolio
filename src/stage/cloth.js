@@ -58,10 +58,28 @@ export const createCloths = (scene, wind, els, { renderer, maxAniso = 4 } = {}) 
   const light = { value: { x: 1, y: 1, z: 1 } };
   const items = els.map((el, i) => {
     const uniforms = {
-      uRect: { value: new Vector4() }, uSize: { value: size }, uTime: { value: 0 }, uHover: { value: 0 }, uSeed: { value: i * 2.3 },
-      uGust: { value: 0.4 }, uWind: { value: wind.texture }, uMap: { value: null }, uReady: { value: 0 }, uLight: light,
+      uRect: { value: new Vector4() },
+      uSize: { value: size },
+      uTime: { value: 0 },
+      uHover: { value: 0 },
+      uSeed: { value: i * 2.3 },
+      uGust: { value: 0.4 },
+      uWind: { value: wind.texture },
+      uMap: { value: null },
+      uReady: { value: 0 },
+      uLight: light,
     };
-    const mesh = new Mesh(new PlaneGeometry(1, 1, 28, 18), new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthTest: false, depthWrite: false, uniforms }));
+    const mesh = new Mesh(
+      new PlaneGeometry(1, 1, 28, 18),
+      new ShaderMaterial({
+        vertexShader: vert,
+        fragmentShader: frag,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        uniforms,
+      }),
+    );
     mesh.frustumCulled = false;
     mesh.renderOrder = 3;
     mesh.visible = false;

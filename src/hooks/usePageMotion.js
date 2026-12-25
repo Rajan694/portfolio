@@ -14,7 +14,8 @@ export const usePageMotion = () => {
     loadScroll().then(({ startScroll }) => {
       if (!alive) return;
       stopScroll = startScroll();
-      if (!store.reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) import('@/lib/cursor').then(({ startCursor }) => alive && (stopCursor = startCursor()));
+      if (!store.reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+        import('@/lib/cursor').then(({ startCursor }) => alive && (stopCursor = startCursor()));
     });
     return () => {
       alive = false;

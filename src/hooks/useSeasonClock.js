@@ -37,7 +37,10 @@ export const useSeasonClock = (stack) => {
         idx = i;
         emit('season', i);
       }
-      if (stack.current) [...stack.current.children].forEach((el, j) => (el.style.opacity = String(Math.max(0, Math.min(1, s - j + 1)))));
+      if (stack.current)
+        [...stack.current.children].forEach(
+          (el, j) => (el.style.opacity = String(Math.max(0, Math.min(1, s - j + 1)))),
+        );
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

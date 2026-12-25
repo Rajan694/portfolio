@@ -38,10 +38,22 @@ export const createLens = (phone) => {
       const far = 90;
       // a level camera whose window onto the picture slides, so upright things stay upright
       proj.set(
-        (2 * F) / (aspect * view), 0, (2 * lens.turn) / (aspect * view), 0,
-        0, (2 * F) / view, (-2 * (lens.look - HORIZON)) / view, 0,
-        0, 0, -(far + near) / (far - near), (-2 * far * near) / (far - near),
-        0, 0, -1, 0,
+        (2 * F) / (aspect * view),
+        0,
+        (2 * lens.turn) / (aspect * view),
+        0,
+        0,
+        (2 * F) / view,
+        (-2 * (lens.look - HORIZON)) / view,
+        0,
+        0,
+        0,
+        -(far + near) / (far - near),
+        (-2 * far * near) / (far - near),
+        0,
+        0,
+        -1,
+        0,
       );
       camera.projectionMatrix.copy(proj);
       camera.projectionMatrixInverse.copy(proj).invert();

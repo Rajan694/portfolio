@@ -59,7 +59,9 @@ const whistle = (notes, breath = 0) => {
     if (!note) return 0;
     const u = (t - note[0]) / note[1];
     phase += (TAU * (note[2] + (note[3] - note[2]) * u)) / ctx.sampleRate;
-    return Math.sin(Math.PI * u) ** 1.5 * (Math.sin(phase) + 0.18 * Math.sin(phase * 2) + breath * (Math.random() - 0.5));
+    return (
+      Math.sin(Math.PI * u) ** 1.5 * (Math.sin(phase) + 0.18 * Math.sin(phase * 2) + breath * (Math.random() - 0.5))
+    );
   });
 };
 
@@ -70,12 +72,15 @@ const chirp = (hz, strokes) =>
     return u < 1 ? Math.sin(Math.PI * u) ** 2 * (Math.sin(TAU * hz * t) + 0.2 * Math.sin(TAU * hz * 2 * t)) : 0;
   });
 
-const drop = () => draw(0.12, (t) => Math.min(1, t * 900) * Math.exp(-t * 48) * Math.sin(TAU * (900 * t + 3800 * t * t)));
+const drop = () =>
+  draw(0.12, (t) => Math.min(1, t * 900) * Math.exp(-t * 48) * Math.sin(TAU * (900 * t + 3800 * t * t)));
 
 const frog = () =>
   draw(0.42, (t) => {
     const u = (t * 34) % 1;
-    return Math.sin((Math.PI * t) / 0.42) * Math.exp(-u * 4) * (Math.sin(TAU * 640 * t) + 0.6 * Math.sin(TAU * 1310 * t));
+    return (
+      Math.sin((Math.PI * t) / 0.42) * Math.exp(-u * 4) * (Math.sin(TAU * 640 * t) + 0.6 * Math.sin(TAU * 1310 * t))
+    );
   });
 
 const thunder = () => {
@@ -101,7 +106,13 @@ const bee = () => {
 
 // paper shaking on the kite's tail
 const flutter = () =>
-  draw(1.5, (t) => (Math.random() * 2 - 1) * (0.5 + 0.5 * Math.sin(TAU * (15 * t + 1.6 * Math.sin(t * 4)))) ** 3 * Math.sin((Math.PI * t) / 1.5) ** 2);
+  draw(
+    1.5,
+    (t) =>
+      (Math.random() * 2 - 1) *
+      (0.5 + 0.5 * Math.sin(TAU * (15 * t + 1.6 * Math.sin(t * 4)))) ** 3 *
+      Math.sin((Math.PI * t) / 1.5) ** 2,
+  );
 
 /* ---------- the scenes ---------- */
 
@@ -109,12 +120,32 @@ const flutter = () =>
 const cast = () => {
   const crickets = [chirp(4350, 4), chirp(4780, 3), chirp(3960, 5), chirp(5200, 3)];
   const songs = [
-    whistle([[0, 0.11, 3300, 2500], [0.16, 0.11, 3500, 2600], [0.32, 0.2, 2700, 3900]]),
-    whistle([[0, 0.16, 2300, 3100], [0.2, 0.26, 3200, 2200]]),
+    whistle([
+      [0, 0.11, 3300, 2500],
+      [0.16, 0.11, 3500, 2600],
+      [0.32, 0.2, 2700, 3900],
+    ]),
+    whistle([
+      [0, 0.16, 2300, 3100],
+      [0.2, 0.26, 3200, 2200],
+    ]),
     whistle([0, 1, 2, 3, 4, 5].map((i) => [i * 0.075, 0.055, 4300 - i * 110, 3500 - i * 90])),
   ];
-  const finches = [whistle([[0, 0.05, 3400, 4700]]), whistle([[0, 0.04, 4600, 3500], [0.08, 0.05, 4400, 3300]])];
-  const dove = whistle([[0, 0.24, 500, 560], [0.34, 0.14, 590, 570], [0.56, 0.5, 560, 470]], 0.12);
+  const finches = [
+    whistle([[0, 0.05, 3400, 4700]]),
+    whistle([
+      [0, 0.04, 4600, 3500],
+      [0.08, 0.05, 4400, 3300],
+    ]),
+  ];
+  const dove = whistle(
+    [
+      [0, 0.24, 500, 560],
+      [0.34, 0.14, 590, 570],
+      [0.56, 0.5, 560, 470],
+    ],
+    0.12,
+  );
   return [
     { scene: 0, sounds: [drop()], gain: 0.13, gap: [0.03, 0.22], bend: 0.45 },
     { scene: 0, sounds: [frog()], gain: 0.1, gap: [1.6, 4.5], bend: 0.18 },
@@ -166,7 +197,13 @@ const build = () => {
     g.connect(out);
     return g;
   });
-  nodes = { out, scenes, wind: layer('bandpass', 340, 0.7), leaves: layer('highpass', 2600, 0.3), rain: layer('highpass', 1300, 0.2) };
+  nodes = {
+    out,
+    scenes,
+    wind: layer('bandpass', 340, 0.7),
+    leaves: layer('highpass', 2600, 0.3),
+    rain: layer('highpass', 1300, 0.2),
+  };
   voices = cast();
 };
 

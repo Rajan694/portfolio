@@ -19,9 +19,15 @@ const { promisify } = await import('node:util');
 const brotli = promisify(zlib.brotliCompress);
 const gzip = promisify(zlib.gzip);
 const walk = async (dir) =>
-  (await readdir(dir, { withFileTypes: true })).flatMap((d) => (d.isDirectory() ? [] : [path.join(dir, d.name)])).concat(
-    ...(await Promise.all((await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => walk(path.join(dir, d.name))))),
-  );
+  (await readdir(dir, { withFileTypes: true }))
+    .flatMap((d) => (d.isDirectory() ? [] : [path.join(dir, d.name)]))
+    .concat(
+      ...(await Promise.all(
+        (await readdir(dir, { withFileTypes: true }))
+          .filter((d) => d.isDirectory())
+          .map((d) => walk(path.join(dir, d.name))),
+      )),
+    );
 let count = 0;
 for (const f of await walk(path.join(root, 'dist'))) {
   if (!/\.(js|css|html|svg|json|txt|xml)$/.test(f)) continue;

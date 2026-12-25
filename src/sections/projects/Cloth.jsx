@@ -1,6 +1,7 @@
 import { cn } from '@/lib';
 
-const PEG = 'absolute -top-[13px] hidden h-6.5 w-2 rounded-[2px] bg-[linear-gradient(90deg,#d8b27a_45%,#8f6a3c_45%_55%,#c79b60_55%)] rail:block';
+const PEG =
+  'absolute -top-[13px] hidden h-6.5 w-2 rounded-[2px] bg-[linear-gradient(90deg,#d8b27a_45%,#8f6a3c_45%_55%,#c79b60_55%)] rail:block';
 
 // A screenshot pegged to the line. In the live field the wind moves a cloth in its place (data-cloth, stage/cloth.js).
 // phone: the small one, which lies over the corner of the big one when there is no line
@@ -8,7 +9,9 @@ const Cloth = ({ src, alt, w, h, phone }) => (
   <span
     className={cn(
       'block aspect-(--ar)',
-      phone ? 'absolute right-[4%] -bottom-[8%] w-[21%] rail:relative rail:right-auto rail:bottom-auto rail:h-[calc(var(--h)*1.08)] rail:w-auto' : 'relative rail:h-(--h)',
+      phone
+        ? 'absolute right-[4%] -bottom-[8%] w-[21%] rail:relative rail:right-auto rail:bottom-auto rail:h-[calc(var(--h)*1.08)] rail:w-auto'
+        : 'relative rail:h-(--h)',
     )}
     style={{ '--ar': w / h }}
   >

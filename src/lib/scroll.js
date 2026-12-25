@@ -12,7 +12,17 @@ const STEP = 48; // one entry of the walking table every so many pixels
 const OPEN = 7.4; // metres walked per screen of scroll through open field
 const READING = 0.9; // and while there is text to read
 
-export const layout = { vh: 1, max: 1, bands: [], turns: [], sky: null, rail: null, dongle: null, rain: 0, walk: new Float32Array(2) };
+export const layout = {
+  vh: 1,
+  max: 1,
+  bands: [],
+  turns: [],
+  sky: null,
+  rail: null,
+  dongle: null,
+  rain: 0,
+  walk: new Float32Array(2),
+};
 
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t) => ((t = clamp01(t)), t * t * (3 - 2 * t));
@@ -44,7 +54,11 @@ export const measure = () => {
 
   layout.vh = vh;
   layout.max = Math.max(1, document.documentElement.scrollHeight - vh);
-  layout.bands = [...document.querySelectorAll('[data-mist]')].map((el) => ({ ...box(el), low: el.dataset.mist === 'low' && !!layout.rail, thin: el.dataset.mist === 'thin' }));
+  layout.bands = [...document.querySelectorAll('[data-mist]')].map((el) => ({
+    ...box(el),
+    low: el.dataset.mist === 'low' && !!layout.rail,
+    thin: el.dataset.mist === 'thin',
+  }));
   layout.turns = [...document.querySelectorAll('[data-turn]')].map((el) => {
     const b = box(el);
     return { at: (b.top + b.bottom) / 2 - vh / 2, half: Math.max(vh * 0.4, b.height * 0.42) };
@@ -66,7 +80,8 @@ export const measure = () => {
   for (let i = 1; i < n; i++) {
     const y = i * STEP;
     let cover = 0;
-    for (const b of layout.bands) cover += clamp01((Math.min(y + vh, b.bottom) - Math.max(y, b.top)) / vh) * (b.low ? 0.8 : 1);
+    for (const b of layout.bands)
+      cover += clamp01((Math.min(y + vh, b.bottom) - Math.max(y, b.top)) / vh) * (b.low ? 0.8 : 1);
     walk[i] = walk[i - 1] + ((OPEN + (READING - OPEN) * smooth(cover * 1.15)) * STEP) / vh;
   }
   layout.walk = walk;
@@ -89,7 +104,10 @@ export const dipAt = (y) => {
 export const skyAt = (y) => {
   if (!layout.sky) return 0;
   const { top, bottom } = layout.sky;
-  return smooth((y + layout.vh * 0.75 - top) / (layout.vh * 0.6)) * smooth((bottom - y - layout.vh * 0.1) / (layout.vh * 0.5));
+  return (
+    smooth((y + layout.vh * 0.75 - top) / (layout.vh * 0.6)) *
+    smooth((bottom - y - layout.vh * 0.1) / (layout.vh * 0.5))
+  );
 };
 
 export const railAt = (y) => {
@@ -171,7 +189,13 @@ const setupScenes = (undo) => {
       trigger: el,
       start: 'top 88%',
       once: true,
-      onEnter: () => gsap.to(state, { v: end, duration: 1.5, ease: 'power3.out', onUpdate: () => (digits.textContent = Math.round(state.v)) }),
+      onEnter: () =>
+        gsap.to(state, {
+          v: end,
+          duration: 1.5,
+          ease: 'power3.out',
+          onUpdate: () => (digits.textContent = Math.round(state.v)),
+        }),
     });
     undo.push(() => gsap.killTweensOf(state));
   });
@@ -182,16 +206,34 @@ const setupScenes = (undo) => {
     gsap.fromTo(
       el.querySelectorAll('span'),
       { opacity: 0.14 },
-      { opacity: 1, ease: 'none', stagger: 0.5, duration: 1, scrollTrigger: { trigger: el.closest('section'), start: 'top 35%', end: 'bottom 105%', scrub: true } },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: 0.5,
+        duration: 1,
+        scrollTrigger: { trigger: el.closest('section'), start: 'top 35%', end: 'bottom 105%', scrub: true },
+      },
     );
   });
 
   // text under the opening name leaves before the camera walks through the letters
   const out = document.querySelector('[data-leave]');
   if (out) {
-    gsap.utils.toArray('[data-leave]').forEach((el) =>
-      gsap.fromTo(el, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#top', start: 'top top', end: '+=38%', scrub: true } }),
-    );
+    gsap.utils
+      .toArray('[data-leave]')
+      .forEach((el) =>
+        gsap.fromTo(
+          el,
+          { autoAlpha: 1, y: 0 },
+          {
+            autoAlpha: 0,
+            y: -40,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: { trigger: '#top', start: 'top top', end: '+=38%', scrub: true },
+          },
+        ),
+      );
   }
 
   // skills run past like a train; scrolling pushes them along
@@ -238,7 +280,11 @@ export const scrollToEl = (target, offset = 0) => {
   if (lenis) {
     // a longer way takes longer, so the field glides past instead of flashing by
     const screens = Math.abs(el.getBoundingClientRect().top + offset) / window.innerHeight;
-    lenis.scrollTo(el, { offset, duration: Math.min(4.5, 1 + 0.65 * Math.sqrt(screens)), easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2 });
+    lenis.scrollTo(el, {
+      offset,
+      duration: Math.min(4.5, 1 + 0.65 * Math.sqrt(screens)),
+      easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2,
+    });
   } else el.scrollIntoView({ behavior: 'auto' });
 };
 

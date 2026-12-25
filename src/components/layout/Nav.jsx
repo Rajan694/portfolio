@@ -17,7 +17,9 @@ const Nav = () => {
   const show = () => {
     const d = side.current;
     clearTimeout(timer.current);
-    const passed = PAGES.filter(([id]) => document.querySelector(id).getBoundingClientRect().top <= window.innerHeight / 2);
+    const passed = PAGES.filter(
+      ([id]) => document.querySelector(id).getBoundingClientRect().top <= window.innerHeight / 2,
+    );
     setHere(passed.at(-1)?.[0] || '#top');
     if (!d.open) d.showModal();
     lockScroll(true);

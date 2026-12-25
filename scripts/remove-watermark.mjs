@@ -20,12 +20,18 @@ const jobs = pairs.map((p) => {
 });
 
 const size = (file) =>
-  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file]).toString().trim().split(',').map(Number);
+  execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file])
+    .toString()
+    .trim()
+    .split(',')
+    .map(Number);
 const [W, H] = size(jobs[0].file);
 const images = jobs.map(({ file }) => {
   const [w, h] = size(file);
   if (w !== W || h !== H) throw new Error(`${file} is ${w}x${h}, expected ${W}x${H}`);
-  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: W * H * 3 + 1024 });
+  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], {
+    maxBuffer: W * H * 3 + 1024,
+  });
 });
 
 // The sparkle: a four-pointed star |dx/r|^p + |dy/r|^p <= 1, whose edge fades out over `soft` pixels
@@ -45,7 +51,12 @@ const alphaAt = (x, y, { cx, cy, r, p, a, soft }) => {
 // Starting guess, measured by eye on the 1344x756 paintings, scaled to the actual size.
 const k = W / 1344;
 let m = { cx: 1226 * k, cy: 636 * k, r: 25 * k, p: 0.7, a: 0.4, soft: 1, white: 255 };
-const box = { x0: Math.floor(m.cx - 40 * k), x1: Math.ceil(m.cx + 40 * k), y0: Math.floor(m.cy - 40 * k), y1: Math.ceil(m.cy + 40 * k) };
+const box = {
+  x0: Math.floor(m.cx - 40 * k),
+  x1: Math.ceil(m.cx + 40 * k),
+  y0: Math.floor(m.cy - 40 * k),
+  y1: Math.ceil(m.cy + 40 * k),
+};
 
 // Seen through the sparkle, every pixel's distance from white shrinks by the same factor (1 - alpha):
 //   white - seen = (1 - alpha) * (white - painting)
@@ -74,14 +85,28 @@ const cost = (model) => {
       X.push([1, x / bw - 0.5, y / bh - 0.5]);
     }
   // normal equations for the plane (3x3)
-  const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const M = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
   const v = [0, 0, 0];
-  for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { v[a] += X[i][a] * r[i]; for (let b = 0; b < 3; b++) M[a][b] += X[i][a] * X[i][b]; }
-  const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  for (let i = 0; i < n; i++)
+    for (let a = 0; a < 3; a++) {
+      v[a] += X[i][a] * r[i];
+      for (let b = 0; b < 3; b++) M[a][b] += X[i][a] * X[i][b];
+    }
+  const det = (m) =>
+    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+    m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+    m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
   const d = det(M);
   const coef = [0, 1, 2].map((k) => det(M.map((row, i) => row.map((x, j) => (j === k ? v[i] : x)))) / d);
   let sse = 0;
-  for (let i = 0; i < n; i++) { const e = r[i] - (coef[0] + coef[1] * X[i][1] + coef[2] * X[i][2]); sse += e * e; }
+  for (let i = 0; i < n; i++) {
+    const e = r[i] - (coef[0] + coef[1] * X[i][1] + coef[2] * X[i][2]);
+    sse += e * e;
+  }
   return sse;
 };
 
@@ -98,7 +123,11 @@ for (let round = 0; round < 10; round++) {
         const v = Math.min(limits[key][1], Math.max(limits[key][0], m[key] + dir * step[key]));
         const trial = { ...m, [key]: v };
         const c = cost(trial);
-        if (c < best - 1e-9) { best = c; m = trial; improved = true; }
+        if (c < best - 1e-9) {
+          best = c;
+          m = trial;
+          improved = true;
+        }
       }
     }
   }
@@ -116,9 +145,14 @@ jobs.forEach(({ name }, n) => {
       const A = alphaAt(x, y, m);
       if (!A) continue;
       const s = (y * W + x) * 3;
-      for (let c = 0; c < 3; c++) img[s + c] = Math.round(Math.min(255, Math.max(0, (img[s + c] - A * m.white) / (1 - A))));
+      for (let c = 0; c < 3; c++)
+        img[s + c] = Math.round(Math.min(255, Math.max(0, (img[s + c] - A * m.white) / (1 - A))));
     }
   const out = path.join(outDir, `${name}.png`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', out], { input: img });
+  execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', out],
+    { input: img },
+  );
   console.log('wrote', out);
 });

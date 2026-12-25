@@ -63,7 +63,13 @@ export const startCursor = () => {
       const r = mag.getBoundingClientRect();
       const ox = gsap.getProperty(mag, 'x');
       const oy = gsap.getProperty(mag, 'y');
-      gsap.to(mag, { x: (e.clientX - (r.left - ox + r.width / 2)) * 0.28, y: (e.clientY - (r.top - oy + r.height / 2)) * 0.36, duration: 0.5, ease: 'power3', overwrite: 'auto' });
+      gsap.to(mag, {
+        x: (e.clientX - (r.left - ox + r.width / 2)) * 0.28,
+        y: (e.clientY - (r.top - oy + r.height / 2)) * 0.36,
+        duration: 0.5,
+        ease: 'power3',
+        overwrite: 'auto',
+      });
     }
   };
   const out = () => {

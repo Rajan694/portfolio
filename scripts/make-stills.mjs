@@ -24,7 +24,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(path.join(tmpdir(), 'stills-'));
 const chrome = spawn(
   process.env.CHROME || 'google-chrome',
-  ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', '--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', 'about:blank'],
+  [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--hide-scrollbars',
+    '--ignore-gpu-blocklist',
+    '--enable-gpu',
+    '--use-angle=vulkan',
+    '--enable-features=Vulkan',
+    'about:blank',
+  ],
   { stdio: ['ignore', 'ignore', 'pipe'] },
 );
 try {
@@ -56,7 +67,10 @@ try {
     writeFileSync(path.join(root, file), Buffer.from(data, 'base64'));
     console.log(file);
   };
-  const css = (text) => run(`(()=>{const s=document.createElement('style');s.textContent=${JSON.stringify(text)};document.head.append(s)})()`);
+  const css = (text) =>
+    run(
+      `(()=>{const s=document.createElement('style');s.textContent=${JSON.stringify(text)};document.head.append(s)})()`,
+    );
 
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: phone });
   if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -70,12 +84,28 @@ try {
     // the banner: one view cut into five, a season each
     const ids = ['monsoon', 'green', 'flowering', 'ripe', 'harvest'];
     const cut = ids.map((_, i) => `[${i}]crop=iw/5:ih*0.62:${i}*iw/5:ih*0.2[c${i}]`).join(';');
-    execFileSync('ffmpeg', ['-v', 'error', '-y', ...ids.flatMap((n) => ['-i', path.join(root, `public/images/field/${n}.webp`)]), '-filter_complex', `${cut};${ids.map((_, i) => `[c${i}]`).join('')}hstack=5,scale=1600:-2`, '-c:v', 'libwebp', '-quality', '80', path.join(root, 'docs/seasons.webp')]);
+    execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-y',
+      ...ids.flatMap((n) => ['-i', path.join(root, `public/images/field/${n}.webp`)]),
+      '-filter_complex',
+      `${cut};${ids.map((_, i) => `[c${i}]`).join('')}hstack=5,scale=1600:-2`,
+      '-c:v',
+      'libwebp',
+      '-quality',
+      '80',
+      path.join(root, 'docs/seasons.webp'),
+    ]);
     console.log('docs/seasons.webp');
   } else {
     // only the field: no page, no letters; the size change makes the letters go
-    await css('body * { visibility: hidden !important } [data-backdrop-gl] { visibility: visible !important } h1 { display: none !important }');
-    await run(`document.querySelectorAll('h1 [data-word]').forEach(e=>e.removeAttribute('data-word'));document.querySelector('[data-backdrop]').style.width='calc(100% - 2px)'`);
+    await css(
+      'body * { visibility: hidden !important } [data-backdrop-gl] { visibility: visible !important } h1 { display: none !important }',
+    );
+    await run(
+      `document.querySelectorAll('h1 [data-word]').forEach(e=>e.removeAttribute('data-word'));document.querySelector('[data-backdrop]').style.width='calc(100% - 2px)'`,
+    );
     await sleep(700);
     const grow = (k) => run(`__world.field.rice.uGrow.value=${k};__world.level=0`);
     await run(`document.querySelector('[data-backdrop]').style.width='';__world.level=0;__store.still=true`);

@@ -1,11 +1,32 @@
 // A mango branch close to the camera, out of focus, framing the view from a corner.
 // Leaves are separate cards hung along the twigs, so the wind moves each one.
-import { BufferAttribute, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial, Sphere, Vector3 } from 'three';
+import {
+  BufferAttribute,
+  DoubleSide,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  ShaderMaterial,
+  Sphere,
+  Vector3,
+} from 'three';
 import { mulberry } from './field';
 import { F, HORIZON } from './lens';
 
-const DARK = [[24, 44, 30], [22, 52, 22], [44, 58, 20], [74, 66, 22], [92, 58, 22]];
-const LIGHT = [[84, 122, 74], [96, 150, 52], [150, 164, 66], [196, 166, 62], [222, 160, 74]];
+const DARK = [
+  [24, 44, 30],
+  [22, 52, 22],
+  [44, 58, 20],
+  [74, 66, 22],
+  [92, 58, 22],
+];
+const LIGHT = [
+  [84, 122, 74],
+  [96, 150, 52],
+  [150, 164, 66],
+  [196, 166, 62],
+  [222, 160, 74],
+];
 const mixRow = (rows, s) => {
   const i = Math.min(rows.length - 2, Math.floor(s));
   return rows[i].map((v, k) => (v + (rows[i + 1][k] - v) * (s - i)) / 255);
@@ -42,7 +63,18 @@ export const createBranch = (scene, lens, wind, { phone, z = 2.1, row = 0.02, si
       for (let q = 0; q < pair; q++) {
         // mango leaves hang: long, narrow, tips down
         const hang = -Math.PI / 2 + (q % 2 ? 1 : -1) * (0.35 + rnd() * 0.75);
-        add(x + (rnd() - 0.5) * 0.02, y + (rnd() - 0.5) * 0.02, d + (rnd() - 0.5) * 0.12, t + 0.15, hang, 0.13 + rnd() * 0.09, 0.021 + rnd() * 0.011, rnd(), 1, soft);
+        add(
+          x + (rnd() - 0.5) * 0.02,
+          y + (rnd() - 0.5) * 0.02,
+          d + (rnd() - 0.5) * 0.12,
+          t + 0.15,
+          hang,
+          0.13 + rnd() * 0.09,
+          0.021 + rnd() * 0.011,
+          rnd(),
+          1,
+          soft,
+        );
       }
     }
   }
@@ -54,8 +86,14 @@ export const createBranch = (scene, lens, wind, { phone, z = 2.1, row = 0.02, si
   geo.setAttribute('iKind', new InstancedBufferAttribute(new Float32Array(kind), 3));
   geo.boundingSphere = new Sphere(new Vector3(), 1e6);
   const uniforms = {
-    uAt: { value: new Vector3() }, uSide: { value: side }, uTime: { value: 0 }, uGust: { value: 0.4 }, uShow: { value: 1 },
-    uDark: { value: new Vector3() }, uLight: { value: new Vector3() }, uWind: { value: wind.texture },
+    uAt: { value: new Vector3() },
+    uSide: { value: side },
+    uTime: { value: 0 },
+    uGust: { value: 0.4 },
+    uShow: { value: 1 },
+    uDark: { value: new Vector3() },
+    uLight: { value: new Vector3() },
+    uWind: { value: wind.texture },
   };
   const mat = new ShaderMaterial({
     transparent: true,

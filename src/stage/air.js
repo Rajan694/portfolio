@@ -1,7 +1,17 @@
 // Everything the wind carries: rain, seeds, petals, falling leaves, straw, the white lines of moving air,
 // and the trail the cursor leaves. All of it lives in screen pixels and reads the same wind grid.
 import {
-  BufferAttribute, BufferGeometry, DynamicDrawUsage, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial, Sphere, Vector2, Vector3,
+  BufferAttribute,
+  BufferGeometry,
+  DynamicDrawUsage,
+  DoubleSide,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  ShaderMaterial,
+  Sphere,
+  Vector2,
+  Vector3,
 } from 'three';
 
 const huge = () => new Sphere(new Vector3(), 1e6);
@@ -11,10 +21,50 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 /* What drifts in each season. shape: 0 leaf, 1 petal, 2 seed with a tuft, 3 straw */
 const KINDS = [
   { shape: 2, colors: [[214, 226, 220]], size: [5, 8], fall: 0.02, share: 0.12 },
-  { shape: 2, colors: [[250, 252, 240], [226, 240, 200]], size: [10, 17], fall: -0.006, share: 0.6 },
-  { shape: 1, colors: [[255, 244, 224], [250, 214, 200], [255, 252, 240]], size: [9, 16], fall: 0.035, share: 1 },
-  { shape: 0, colors: [[206, 122, 34], [226, 164, 48], [170, 84, 30], [148, 134, 48]], size: [14, 28], fall: 0.075, share: 1 },
-  { shape: 3, colors: [[248, 214, 130], [234, 190, 98], [255, 232, 170]], size: [12, 24], fall: 0.03, share: 1 },
+  {
+    shape: 2,
+    colors: [
+      [250, 252, 240],
+      [226, 240, 200],
+    ],
+    size: [10, 17],
+    fall: -0.006,
+    share: 0.6,
+  },
+  {
+    shape: 1,
+    colors: [
+      [255, 244, 224],
+      [250, 214, 200],
+      [255, 252, 240],
+    ],
+    size: [9, 16],
+    fall: 0.035,
+    share: 1,
+  },
+  {
+    shape: 0,
+    colors: [
+      [206, 122, 34],
+      [226, 164, 48],
+      [170, 84, 30],
+      [148, 134, 48],
+    ],
+    size: [14, 28],
+    fall: 0.075,
+    share: 1,
+  },
+  {
+    shape: 3,
+    colors: [
+      [248, 214, 130],
+      [234, 190, 98],
+      [255, 232, 170],
+    ],
+    size: [12, 24],
+    fall: 0.03,
+    share: 1,
+  },
 ];
 
 export const createMotes = (scene, wind, { phone }) => {
@@ -148,7 +198,12 @@ export const createMotes = (scene, wind, { phone }) => {
         p.tumble += (0.7 + speed * 7) * dt * (p.spin > 0 ? 1 : -1);
         if (p.x > W + 60 || p.x < -90 || p.y > H + 60 || p.y < -H * 0.4) p.alive = false;
         let text = 0;
-        for (const b of bands) if (b.z) text = Math.max(text, clamp((p.y / H - b.x) / 0.12 + 0.5, 0, 1) * clamp((b.y - p.y / H) / 0.12 + 0.5, 0, 1));
+        for (const b of bands)
+          if (b.z)
+            text = Math.max(
+              text,
+              clamp((p.y / H - b.x) / 0.12 + 0.5, 0, 1) * clamp((b.y - p.y / H) / 0.12 + 0.5, 0, 1),
+            );
         text *= clamp((Math.min(p.x, W - p.x) - margin + 50) / 30, 0, 1);
         const o = i * 4;
         pos[o] = p.x;
@@ -177,7 +232,13 @@ export const createRain = (scene, wind, { phone }) => {
   for (let i = 0; i < N * 3; i++) seed[i] = Math.random();
   geo.setAttribute('iSeed', new InstancedBufferAttribute(seed, 3));
   geo.boundingSphere = huge();
-  const uniforms = { uTime: { value: 0 }, uSize: { value: new Vector2(1, 1) }, uAmount: { value: 1 }, uSlant: { value: 0.12 }, uWind: { value: wind.texture } };
+  const uniforms = {
+    uTime: { value: 0 },
+    uSize: { value: new Vector2(1, 1) },
+    uAmount: { value: 1 },
+    uSlant: { value: 0.12 },
+    uWind: { value: wind.texture },
+  };
   const mat = new ShaderMaterial({
     transparent: true,
     depthTest: false,
@@ -418,7 +479,16 @@ export const createFlyers = (scene, lens, { phone }) => {
     dy: 0,
   }));
   const lead = { x: -30, y: 9 };
-  const wings = Array.from({ length: flies }, (_, i) => ({ x: rand(-2, 2), y: 1.2, z: rand(2.6, 4.6), f: rand(0, 6), t: rand(0, 90), kind: 1 + (i % 3), vx: 0, vy: 0 }));
+  const wings = Array.from({ length: flies }, (_, i) => ({
+    x: rand(-2, 2),
+    y: 1.2,
+    z: rand(2.6, 4.6),
+    f: rand(0, 6),
+    t: rand(0, 90),
+    kind: 1 + (i % 3),
+    vx: 0,
+    vy: 0,
+  }));
   const D = 38;
   return {
     step(dt, t, season, pointer, still) {
@@ -453,7 +523,9 @@ export const createFlyers = (scene, lens, { phone }) => {
       for (let i = 0; i < flies; i++) {
         const w = wings[i];
         w.t += dt;
-        const [cx, cy] = pointer.active ? lens.at(pointer.x, pointer.y, w.z) : [Math.sin(w.t * 0.23 + i * 2) * 1.9, 1.15];
+        const [cx, cy] = pointer.active
+          ? lens.at(pointer.x, pointer.y, w.z)
+          : [Math.sin(w.t * 0.23 + i * 2) * 1.9, 1.15];
         const gx = cx + Math.sin(w.t * 0.9 + i * 1.7) * 0.75 + Math.sin(w.t * 2.3 + i) * 0.18;
         const gy = clamp(cy, 0.85, 2) + Math.sin(w.t * 1.3 + i * 2.1) * 0.22 + Math.sin(w.t * 5 + i) * 0.03;
         w.vx += ((gx - w.x) * 1.5 - w.vx * 1.9) * dt;

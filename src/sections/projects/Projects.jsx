@@ -13,8 +13,14 @@ const Projects = () => {
     <>
       <Mist className="py-[12vh] rail:p-0" id="projects" data-rail kind="low" aria-labelledby="projects-title">
         <div className="rail:sticky rail:top-0 rail:h-screen rail:overflow-hidden">
-          <div className="grid gap-[14vh] px-edge [--top:17vh] rail:flex rail:h-full rail:w-max rail:gap-0 rail:px-0 rail:will-change-transform" data-track>
-            <header className="rail:relative rail:flex rail:h-full rail:w-[74vw] rail:flex-none rail:items-end rail:pr-[8vw] rail:pb-[9vh] rail:pl-edge" data-panel>
+          <div
+            className="grid gap-[14vh] px-edge [--top:17vh] rail:flex rail:h-full rail:w-max rail:gap-0 rail:px-0 rail:will-change-transform"
+            data-track
+          >
+            <header
+              className="rail:relative rail:flex rail:h-full rail:w-[74vw] rail:flex-none rail:items-end rail:pr-[8vw] rail:pb-[9vh] rail:pl-edge"
+              data-panel
+            >
               <Rope />
               <Rise id="projects-title">Built on my own time</Rise>
             </header>

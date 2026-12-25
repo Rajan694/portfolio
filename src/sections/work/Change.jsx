@@ -13,7 +13,13 @@ const Change = ({ from, to, was, now, ratio }) => {
       {rows.map(({ when, size, value, bar }) => (
         <span className="contents" key={when} aria-hidden={value ? undefined : true}>
           <span className="col-start-1">{when}</span>
-          <i className={cn('col-start-2 h-3 w-[calc(var(--size)*100%)] rounded-[2px_12px_12px_2px/2px_6px_6px_2px]', bar)} style={{ '--size': size / most }} />
+          <i
+            className={cn(
+              'col-start-2 h-3 w-[calc(var(--size)*100%)] rounded-[2px_12px_12px_2px/2px_6px_6px_2px]',
+              bar,
+            )}
+            style={{ '--size': size / most }}
+          />
           {value ? <b className="col-start-3 font-[650]">{value}</b> : null}
         </span>
       ))}

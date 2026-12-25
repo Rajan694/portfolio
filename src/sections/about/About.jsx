@@ -6,7 +6,9 @@ const repairs = ABOUT.repairs.map((r, i) => (i ? r.toLowerCase() : r)).join(', '
 
 const Note = ({ title, children, ...rest }) => (
   <Reveal className="max-w-[24em]" {...rest}>
-    <h3 className="mb-2.5 text-[clamp(24px,2.2vw,34px)] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-ink">{title}</h3>
+    <h3 className="mb-2.5 text-[clamp(24px,2.2vw,34px)] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-ink">
+      {title}
+    </h3>
     <p>{children}</p>
   </Reveal>
 );

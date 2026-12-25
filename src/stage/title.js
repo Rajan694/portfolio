@@ -1,6 +1,16 @@
 // The name, standing in the field. Each line of the page's own <h1> becomes a sheet of letters planted in the
 // ground at the distance where its baseline meets the field, so rice grows in front of it and water reflects it.
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
+import {
+  CanvasTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Mesh,
+  NoColorSpace,
+  PlaneGeometry,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from 'three';
 import { NOISE } from './glsl';
 import { EYE, F, HORIZON } from './lens';
 
@@ -85,7 +95,8 @@ export const createTitle = (scene, lens, wind, h1, { look, dpr }) => {
       g.letterSpacing = track + 'px';
       g.fillStyle = '#fff';
       g.textBaseline = 'alphabetic';
-      for (const [text, x] of row.words) g.fillText(style.textTransform === 'uppercase' ? text.toUpperCase() : text, x - row.left + padX, top);
+      for (const [text, x] of row.words)
+        g.fillText(style.textTransform === 'uppercase' ? text.toUpperCase() : text, x - row.left + padX, top);
       const tex = new CanvasTexture(cv);
       tex.colorSpace = NoColorSpace;
       tex.generateMipmaps = true;
@@ -107,8 +118,12 @@ export const createTitle = (scene, lens, wind, h1, { look, dpr }) => {
         transparent: true,
         depthWrite: false,
         uniforms: {
-          uMap: { value: tex }, uWind: { value: wind.texture }, uGone: { value: 0 }, uTime: { value: 0 },
-          uAsp: { value: new Vector2(width / height, 1) }, uInk: { value: new Vector3(0.992, 0.988, 0.965) },
+          uMap: { value: tex },
+          uWind: { value: wind.texture },
+          uGone: { value: 0 },
+          uTime: { value: 0 },
+          uAsp: { value: new Vector2(width / height, 1) },
+          uInk: { value: new Vector3(0.992, 0.988, 0.965) },
         },
       });
       const mesh = new Mesh(new PlaneGeometry(1, 1), mat);
@@ -139,7 +154,8 @@ export const createTitle = (scene, lens, wind, h1, { look, dpr }) => {
         l.mesh.position.set(l.left + l.width / 2, l.lift + l.height / 2, -z);
         l.mat.uniforms.uGone.value = gone;
         l.mat.uniforms.uTime.value = t;
-        if (l.mesh.visible) front = { tex: l.tex, left: l.left, dist: z, width: l.width, height: l.height, on: 1 - gone, gone };
+        if (l.mesh.visible)
+          front = { tex: l.tex, left: l.left, dist: z, width: l.width, height: l.height, on: 1 - gone, gone };
       }
       return front;
     },
