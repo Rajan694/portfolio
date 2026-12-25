@@ -94,6 +94,10 @@ button {
   outline-offset: 4px;
   border-radius: 6px;
 }
+/* headings and messages only get the focus from a jump, not from the Tab key */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -171,7 +175,22 @@ button {
 .btn--light:hover {
   background: #fff;
 }
-.btn[disabled] {
+/* a touch screen keeps the last thing tapped in its hover state */
+@media (hover: none) {
+  .btn--light:hover {
+    background: rgb(var(--tint));
+  }
+}
+.btn--rain {
+  gap: 8px;
+}
+.btn--rain svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0 -4px;
+}
+.btn[aria-disabled='true'] {
   opacity: 0.6;
 }
 .rise__clip {
@@ -238,7 +257,12 @@ button {
   opacity: 0;
 }
 
-/* ---------- the logo and its sidebar ---------- */
+/* the section about work keeps more of the field */
+[data-mist='thin']::before {
+  background: linear-gradient(transparent, rgb(var(--tint) / 0.76) 22vh, rgb(var(--tint) / 0.76) calc(100% - 22vh), transparent);
+}
+
+/* ---------- the buttons in the corner and the sidebar ---------- */
 
 .nav {
   --gap: clamp(12px, 2.4vw, 32px);
@@ -247,8 +271,10 @@ button {
   top: var(--gap);
   right: var(--gap);
   z-index: 20;
+  display: flex;
+  gap: 8px;
 }
-.logo,
+.corner,
 .side__close {
   display: grid;
   place-items: center;
@@ -259,16 +285,32 @@ button {
   border-radius: 50%;
   color: var(--ink);
 }
-.logo {
+.corner {
   background: rgb(255 255 255 / 0.88);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    opacity 0.4s,
+    visibility 0.4s;
 }
-.logo img {
-  width: auto;
-  height: calc(var(--logo) * 0.7); /* not a percentage: that would stretch the grid row and push the mark down */
-  transition: transform 0.7s var(--ease);
+@media (hover: hover) {
+  .corner:hover {
+    background: var(--ink);
+    color: #fff;
+  }
 }
-.logo:hover img {
-  transform: rotate(-8deg) scale(1.08);
+.corner svg {
+  width: 22px;
+  height: 22px;
+}
+/* the sound switch waits until the first screen has gone */
+.corner--late {
+  opacity: 0;
+  visibility: hidden;
+}
+.past-hero .corner--late {
+  opacity: 1;
+  visibility: visible;
 }
 .stalk a span {
   position: absolute;
@@ -426,32 +468,6 @@ button {
     gap: 12px;
   }
 }
-.side__sets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.side__set {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px 1px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(var(--accent) / 0.13);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-  transition: background-color 0.3s;
-}
-.side__set:hover {
-  background: rgb(var(--accent) / 0.24);
-}
-.side__set svg {
-  width: 18px;
-  height: 18px;
-}
 .side__away {
   display: flex;
   flex-wrap: wrap;
@@ -471,6 +487,7 @@ button {
     opacity 0.4s,
     visibility 0.4s;
 }
+html:not(.past-first) .stalk,
 .is-hanging .stalk {
   opacity: 0;
   visibility: hidden;
@@ -655,7 +672,7 @@ html:has(dialog[open]) .cursor {
 }
 .hero__cta {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   gap: 10px;
 }
 
@@ -714,6 +731,11 @@ html:has(dialog[open]) .cursor {
   font-size: clamp(28px, 2.7vw, 42px);
   line-height: 1.05;
 }
+.role__hard {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1.5px solid rgb(var(--accent) / 0.35);
+}
 .role__when {
   color: rgb(var(--accent));
   font-weight: 650;
@@ -735,6 +757,50 @@ html:has(dialog[open]) .cursor {
   font-size: clamp(20px, 2vw, 30px);
   font-weight: 600;
   line-height: 1.2;
+}
+.num__about {
+  display: block;
+  margin-bottom: 0.35em;
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.num .change {
+  display: grid;
+  gap: 8px;
+  max-width: 34rem;
+  margin-top: 18px;
+  font-size: 17px;
+  grid-template-columns: 3.4em minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+/* both rows share one grid, so a long value can't squeeze its own bar and spoil the comparison */
+.change__row {
+  display: contents;
+}
+.change__row > span {
+  grid-column: 1;
+}
+.change__row i {
+  grid-column: 2;
+  width: calc(var(--size) * 100%);
+  height: 12px;
+  border-radius: 2px 12px 12px 2px / 2px 6px 6px 2px;
+  background: rgb(var(--accent) / 0.38);
+}
+.change__row + .change__row i {
+  background: rgb(var(--accent));
+}
+.change__row b {
+  grid-column: 3;
+  font-weight: 650;
+}
+.change__ratio {
+  grid-column: 1 / -1;
+  color: var(--body);
+  font-weight: 500;
+  line-height: 1.4;
 }
 .skills {
   display: grid;
@@ -818,6 +884,10 @@ html:has(dialog[open]) .cursor {
   font-size: clamp(34px, 3.8vw, 60px);
   line-height: 1;
   letter-spacing: -0.04em;
+}
+.hang__text .hang__kind {
+  color: rgb(var(--accent));
+  font-weight: 650;
 }
 .hang__text p {
   color: var(--body);
@@ -1337,7 +1407,7 @@ html:has(dialog[open]) .cursor {
 .dongle__parts [data-part='cell'] span {
   transform: translateX(-64%);
 }
-/* the jack's name hangs below, because the logo is above it */
+/* the jack's name hangs below, because the corner buttons are above it */
 @media (min-height: 521px) {
   .dongle__stage:not(.is-upright) [data-part='jack'] {
     --line: 17vh;
@@ -1510,7 +1580,8 @@ html:has(dialog[open]) .cursor {
   font-size: 16px;
 }
 .form__status.is-done {
-  color: rgb(var(--accent));
+  color: #1f6b3a;
+  font-weight: 600;
 }
 .form__status.is-error {
   color: #a3341f;
@@ -1528,6 +1599,9 @@ html:has(dialog[open]) .cursor {
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 900px) {
+  .hero__cta .btn {
+    padding-inline: 17px;
+  }
   .stalk {
     display: none;
   }
@@ -1558,6 +1632,30 @@ html:has(dialog[open]) .cursor {
   }
 }
 
+@media (max-width: 345px) {
+  .hero__cta .btn {
+    padding-inline: 12px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+/* a phone on its side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero__foot {
+    gap: 20px;
+    padding-bottom: 16px;
+  }
+  .hero__line {
+    font-size: 17px;
+  }
+  .hero__cta .btn {
+    min-height: 46px;
+    padding-inline: 15px;
+    font-size: 16px;
+  }
+}
+
 @media (orientation: portrait) {
   .hero__name {
     top: 64svh;
@@ -1582,6 +1680,15 @@ html:has(dialog[open]) .cursor {
   }
   .btn {
     padding-inline: 22px;
+  }
+  /* contact and rain side by side, below the first button */
+  .hero__cta {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .hero__cta .btn:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   .dongle {
     height: 300vh;
@@ -1611,6 +1718,9 @@ html:has(dialog[open]) .cursor {
 /* ---------- less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .corner--motion {
+    display: none;
+  }
   .side::backdrop,
   .side .side__panel,
   .side.is-in .side__panel,

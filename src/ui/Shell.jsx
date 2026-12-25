@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { listen, store } from '../store';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { listen, setStill, store, toggleSound } from '../store';
 import { SEASONS } from '../seasons';
 import { LINKS } from '../data';
 import { lockScroll, scrollToEl } from '../nav';
@@ -12,14 +12,23 @@ const NAV = [
 ];
 const PAGES = [['#top', 'Home'], ...NAV];
 const AWAY = [
-  ['Resume (PDF)', LINKS.resume],
+  ['Résumé (PDF)', LINKS.resume],
   ['GitHub', LINKS.github],
   ['LinkedIn', LINKS.linkedin],
 ].filter(([, href]) => href);
 
+// the keyboard and screen readers follow the jump: the next Tab goes on from the heading of that section
+const arrive = (href) => {
+  const heading = document.getElementById(document.querySelector(href)?.getAttribute('aria-labelledby'));
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+};
+
 export const go = (e, href) => {
   e.preventDefault();
   scrollToEl(href);
+  arrive(href);
   history.replaceState(null, '', href);
 };
 
@@ -29,49 +38,56 @@ function SeasonName() {
   return <p className="side__season">{SEASONS[i].name}</p>;
 }
 
+// a switch in the store that several buttons can show at once
+const useStore = (key) => useSyncExternalStore(listen, () => store[key], () => false);
+
 function MotionButton() {
-  const [still, setStill] = useState(false);
+  const still = useStore('still');
   useEffect(() => {
-    const v = localStorage.getItem('still') === '1';
-    store.still = v;
-    setStill(v);
+    if (localStorage.getItem('still') === '1') setStill(true);
   }, []);
-  const toggle = () => {
-    const v = !still;
-    store.still = v;
-    localStorage.setItem('still', v ? '1' : '0');
-    setStill(v);
-  };
+  const label = still ? 'Resume motion' : 'Pause motion';
   return (
-    <button className="side__set" type="button" onClick={toggle}>
+    <button className="corner corner--late corner--motion" type="button" onClick={() => setStill(!still)} aria-label={label} title={label}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         {still ? <path d="M5 3.5v9l7-4.5z" fill="currentColor" /> : <path d="M5.5 4v8M10.5 4v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
       </svg>
-      {still ? 'Resume motion' : 'Pause motion'}
     </button>
+  );
+}
+
+function SoundIcon({ on }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.5 6.2v3.6h2.3l3.2 2.7v-9L4.8 6.2z" fill="currentColor" />
+      {on ? <path d="M10.5 5.8a3 3 0 010 4.4M12.4 4a5.6 5.6 0 010 8" /> : <path d="M11 6.3l3 3.4M14 6.3l-3 3.4" />}
+    </svg>
   );
 }
 
 function SoundButton() {
-  const [on, setOn] = useState(false);
-  const toggle = async () => {
-    const v = !on;
-    setOn(v);
-    const { setSound } = await import('../sound');
-    setSound(v);
-  };
+  const on = useStore('sound');
+  const label = on ? 'Turn sound off' : 'Turn sound on';
   return (
-    <button className="side__set" type="button" onClick={toggle}>
-      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2.5 6.2v3.6h2.3l3.2 2.7v-9L4.8 6.2z" fill="currentColor" />
-        {on ? <path d="M10.5 5.8a3 3 0 010 4.4M12.4 4a5.6 5.6 0 010 8" /> : <path d="M11 6.3l3 3.4M14 6.3l-3 3.4" />}
-      </svg>
-      {on ? 'Turn sound off' : 'Turn sound on'}
+    <button className="corner corner--late" type="button" onClick={toggleSound} aria-label={label} title={label}>
+      <SoundIcon on={on} />
     </button>
   );
 }
 
-/* The logo in the corner, and the sidebar it opens. The sidebar's close button sits exactly where the logo was. */
+/* The same switch in words, on the first screen, where it is raining. */
+export function RainButton() {
+  const on = useStore('sound');
+  return (
+    <button className="btn btn--light btn--rain" type="button" onClick={toggleSound} data-magnet>
+      <SoundIcon on={on} />
+      {on ? 'Quiet the rain' : 'Hear the rain'}
+    </button>
+  );
+}
+
+/* The three bars in the corner, and the sidebar they open. Its close button sits exactly where the bars were.
+   The sound switch joins them once the first screen, with its own rain button, has gone. */
 export function Nav() {
   const side = useRef();
   const timer = useRef();
@@ -88,17 +104,27 @@ export function Nav() {
     void d.offsetWidth; // lay it out closed first, so it slides in from there
     setOpen(true);
   };
-  const hide = () => {
+  const hide = (href) => {
     setOpen(false);
     lockScroll(false);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => side.current?.close(), store.reduced ? 0 : 420);
+    timer.current = setTimeout(
+      () => {
+        side.current?.close(); // this gives the focus back to the three bars
+        if (href) arrive(href);
+      },
+      store.reduced ? 0 : 420,
+    );
   };
 
   return (
     <header className="nav">
-      <button className="logo" type="button" onClick={show} aria-label="Menu" aria-haspopup="dialog" data-magnet>
-        <img src="/images/rk-logo-144.webp" alt="" width="116" height="144" decoding="async" />
+      {/* the pause button is hidden for good; to bring it back, put <MotionButton /> on this line */}
+      <SoundButton />
+      <button className="corner corner--menu" type="button" onClick={show} aria-label="Menu" aria-haspopup="dialog" data-magnet>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
       <dialog
         ref={side}
@@ -115,7 +141,7 @@ export function Nav() {
         onClick={(e) => e.target === side.current && hide()}
       >
         <div className="side__panel" data-lenis-prevent>
-          <button className="side__close" type="button" onClick={hide} aria-label="Close the menu">
+          <button className="side__close" type="button" onClick={() => hide()} aria-label="Close the menu">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -129,7 +155,7 @@ export function Nav() {
                     href={href}
                     aria-current={here === href ? 'location' : undefined}
                     onClick={(e) => {
-                      hide();
+                      hide(href); // first: the page can only scroll once it is unlocked
                       go(e, href);
                     }}
                   >
@@ -143,10 +169,6 @@ export function Nav() {
             </ul>
           </nav>
           <div className="side__foot">
-            <div className="side__sets">
-              <SoundButton />
-              <MotionButton />
-            </div>
             <p className="side__away">
               {AWAY.map(([label, href]) => (
                 <a key={label} className="link" href={href} target="_blank" rel="noopener">

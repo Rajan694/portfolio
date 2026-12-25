@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
   // (values already in process.env beat .env in Vite, so set the merged value there)
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   for (const [k, v] of Object.entries(DEFAULTS)) process.env[k] = env[k] || v;
+  if (mode === 'production' && !process.env.VITE_SITE_URL)
+    console.warn('\n  VITE_SITE_URL is empty: the preview picture will not show when someone shares the link. Put the address of the site in .env.\n');
   return {
     plugins: [react()],
     build: { target: 'es2022', cssCodeSplit: true, assetsInlineLimit: 2048 },

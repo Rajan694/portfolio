@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import * as m from 'motion/react-m';
 import { ABOUT, EARLY, HERO, INTRO, LINKS, PROJECTS, WORK } from '../data';
 import { lockScroll } from '../nav';
-import { go } from './Shell';
+import { go, RainButton } from './Shell';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -66,6 +66,7 @@ export function Hero() {
             <a className="btn btn--light" href="#contact" data-magnet onClick={(e) => go(e, '#contact')}>
               Get in touch
             </a>
+            <RainButton />
           </div>
         </div>
       </div>
@@ -111,11 +112,31 @@ function Marquee({ items, dir }) {
   );
 }
 
+/* Before and now, as two stalks of the right length, with the measured times or the ratio in words. */
+function Change({ from, to, was, now, ratio }) {
+  const most = Math.max(from, to);
+  return (
+    <dd className="change">
+      {[
+        ['Before', from, was],
+        ['Now', to, now],
+      ].map(([when, size, value]) => (
+        <span className="change__row" key={when} aria-hidden={value ? undefined : true}>
+          <span>{when}</span>
+          <i style={{ '--size': size / most }} />
+          {value ? <b>{value}</b> : null}
+        </span>
+      ))}
+      {was && now ? null : <span className="change__ratio">{ratio}</span>}
+    </dd>
+  );
+}
+
 export function Work() {
   const half = Math.ceil(WORK.skills.length / 2);
   return (
     <>
-      <section className="work" id="work" data-mist aria-labelledby="work-title">
+      <section className="work" id="work" data-mist="thin" aria-labelledby="work-title">
         <div className="wrap">
           <Rise id="work-title">Two roles at Argusoft</Rise>
           <Reveal as="p" className="lede">
@@ -135,16 +156,18 @@ export function Work() {
                 <h3>{r.title}</h3>
                 <p className="role__when">{r.when}</p>
                 <p>{r.text}</p>
+                <p className="role__hard">{r.hard}</p>
               </div>
               <dl className="role__nums">
-                {r.nums.map(([pre, n, unit, label]) => (
-                  <Reveal className="num" key={label}>
-                    <dt data-count={n}>
-                      {pre ? <span className="sr-only">{pre}</span> : null}
-                      <span data-digits>{n}</span>
-                      {unit}
+                {r.nums.map((x) => (
+                  <Reveal className="num" key={x.label}>
+                    <dt data-count={x.n}>
+                      {x.about ? <span className="num__about">about</span> : null}
+                      <span data-digits>{x.n}</span>
+                      {x.unit}
                     </dt>
-                    <dd>{pre ? `${label}, roughly` : label}</dd>
+                    <dd>{x.label}</dd>
+                    {x.to ? <Change {...x} /> : null}
                   </Reveal>
                 ))}
               </dl>
@@ -199,6 +222,7 @@ export function Projects() {
                 </button>
                 <div className="hang__text">
                   <h3>{p.name}</h3>
+                  {p.study ? null : <p className="hang__kind">{p.kind}</p>}
                   <p>{p.short || p.tag}</p>
                   <button type="button" className="peek" onClick={() => setOpen(p)}>
                     <span>
@@ -374,6 +398,8 @@ function CaseSheet({ project, onClose, onNext }) {
                   <li key={x}>{x}</li>
                 ))}
               </ul>
+              <h3 className="sheet__h">What nearly stopped me</h3>
+              <p>{p.hard}</p>
             </>
           )}
           <button className="sheet__next" type="button" onClick={() => onNext(next)}>
@@ -436,26 +462,36 @@ export function About() {
   );
 }
 
+// the browser's own words for a lost connection ("Failed to fetch") help nobody
+const OFFLINE = 'Could not reach the server. Please check your connection and try again, or message me on LinkedIn.';
+
 export function Contact() {
   const [status, setStatus] = useState({ state: 'idle', msg: '' });
+  const result = useRef();
   const submit = async (e) => {
     e.preventDefault();
+    if (status.state === 'sending') return;
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     setStatus({ state: 'sending', msg: 'Sending…' });
+    const tell = (state, msg) => {
+      setStatus({ state, msg });
+      result.current?.focus({ preventScroll: true }); // the keyboard goes on from the answer, not from the top of the page
+    };
+    let res;
     try {
-      const res = await fetch('/api/contact', {
+      res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try LinkedIn instead.');
-      form.reset();
-      setStatus({ state: 'done', msg: 'Thank you. Your message is on its way, and I will reply soon.' });
-    } catch (err) {
-      setStatus({ state: 'error', msg: err.message || 'Could not send. Please try LinkedIn instead.' });
+    } catch {
+      return tell('error', OFFLINE);
     }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return tell('error', body.error || 'Something went wrong. Please try LinkedIn instead.');
+    form.reset();
+    tell('done', 'Thank you. Your message is on its way, and I will reply soon.');
   };
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
@@ -480,7 +516,7 @@ export function Contact() {
               </a>
               {LINKS.resume ? (
                 <a className="link" href={LINKS.resume} target="_blank" rel="noopener">
-                  Resume (PDF)
+                  Résumé (PDF)
                 </a>
               ) : null}
             </p>
@@ -503,10 +539,10 @@ export function Contact() {
               <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
             <div className="form__end">
-              <button className="btn" type="submit" data-magnet disabled={status.state === 'sending'}>
+              <button className="btn" type="submit" data-magnet aria-disabled={status.state === 'sending'}>
                 Send message
               </button>
-              <p className={`form__status is-${status.state}`} role="status">
+              <p className={`form__status is-${status.state}`} role="status" ref={result} tabIndex={-1}>
                 {status.msg}
               </p>
             </div>

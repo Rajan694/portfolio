@@ -116,7 +116,10 @@ export function createMotes(scene, wind, { phone }) {
         left--;
       }
     },
-    step(dt, season, ambient, shift, vis) {
+    // bands: where there is something to read (top and bottom in screens). Nothing drifts across the words,
+    // only through the margins beside them
+    step(dt, season, ambient, shift, vis, bands) {
+      const margin = clamp(W * 0.05, 20, 88);
       const s = clamp(Math.round(season), 0, 4);
       const share = KINDS[s].share;
       for (let i = 0; i < N; i++) {
@@ -144,6 +147,9 @@ export function createMotes(scene, wind, { phone }) {
         p.a += (p.spin + p.vx * 2.4) * dt;
         p.tumble += (0.7 + speed * 7) * dt * (p.spin > 0 ? 1 : -1);
         if (p.x > W + 60 || p.x < -90 || p.y > H + 60 || p.y < -H * 0.4) p.alive = false;
+        let text = 0;
+        for (const b of bands) if (b.z) text = Math.max(text, clamp((p.y / H - b.x) / 0.12 + 0.5, 0, 1) * clamp((b.y - p.y / H) / 0.12 + 0.5, 0, 1));
+        text *= clamp((Math.min(p.x, W - p.x) - margin + 50) / 30, 0, 1);
         const o = i * 4;
         pos[o] = p.x;
         pos[o + 1] = p.y;
@@ -152,7 +158,7 @@ export function createMotes(scene, wind, { phone }) {
         look[o] = p.r;
         look[o + 1] = p.g;
         look[o + 2] = p.b;
-        look[o + 3] = Math.min(1, p.life * 2.5) * (0.55 + p.near * 0.45) * vis;
+        look[o + 3] = Math.min(1, p.life * 2.5) * (0.55 + p.near * 0.45) * vis * (1 - text);
         kind[i * 2] = p.shape;
         kind[i * 2 + 1] = p.tumble;
       }

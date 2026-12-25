@@ -12,7 +12,7 @@ const STEP = 48; // one entry of the walking table every so many pixels
 const OPEN = 7.4; // metres walked per screen of scroll through open field
 const READING = 0.9; // and while there is text to read
 
-export const layout = { vh: 1, max: 1, bands: [], turns: [], sky: null, rail: null, dongle: null, walk: new Float32Array(2) };
+export const layout = { vh: 1, max: 1, bands: [], turns: [], sky: null, rail: null, dongle: null, rain: 0, walk: new Float32Array(2) };
 
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t) => ((t = clamp01(t)), t * t * (3 - 2 * t));
@@ -44,13 +44,14 @@ export function measure() {
 
   layout.vh = vh;
   layout.max = Math.max(1, document.documentElement.scrollHeight - vh);
-  layout.bands = [...document.querySelectorAll('[data-mist]')].map((el) => ({ ...box(el), low: el.dataset.mist === 'low' && !!layout.rail }));
+  layout.bands = [...document.querySelectorAll('[data-mist]')].map((el) => ({ ...box(el), low: el.dataset.mist === 'low' && !!layout.rail, thin: el.dataset.mist === 'thin' }));
   layout.turns = [...document.querySelectorAll('[data-turn]')].map((el) => {
     const b = box(el);
     return { at: (b.top + b.bottom) / 2 - vh / 2, half: Math.max(vh * 0.4, b.height * 0.42) };
   });
   const sky = document.querySelector('[data-sky]');
   layout.sky = sky ? box(sky) : null;
+  layout.rain = box(document.querySelector('#top')).bottom - 60; // the first screen, with its rain button, has scrolled off here
   const dongle = document.querySelector('[data-dongle]');
   layout.dongle = dongle ? box(dongle) : null;
   // the stalk's leaves sit where their sections start
@@ -104,7 +105,11 @@ function onScroll() {
   store.seasonTarget = s;
   store.speed = lenis ? lenis.velocity : 0;
   const r = layout.rail;
-  document.documentElement.classList.toggle('is-hanging', !!r && y > r.top - layout.vh * 0.6 && y < r.bottom - layout.vh * 0.6);
+  const root = document.documentElement.classList;
+  // the corner takes over the sound button when the one on the first screen has gone
+  root.toggle('past-hero', store.reduced ? y > layout.rain : y > layout.vh * 0.3);
+  root.toggle('past-first', y > layout.vh * 1.1);
+  root.toggle('is-hanging', !!r && y > r.top - layout.vh * 0.6 && y < r.bottom - layout.vh * 0.6);
   if (r) r.track.style.transform = `translate3d(${(-railAt(y) * layout.rail.over).toFixed(2)}px,0,0)`;
 }
 
@@ -191,7 +196,7 @@ function setupScenes() {
 function keepFocusInView() {
   document.querySelector('[data-track]')?.addEventListener('focusin', (e) => {
     const r = layout.rail;
-    if (!r || !e.target.matches(':focus-visible')) return;
+    if (!r || e.target.tabIndex < 0 || !e.target.matches(':focus-visible')) return;
     const item = e.target.closest('[data-hang], [data-panel]');
     if (item) window.scrollTo(0, r.top + Math.min(r.over, Math.max(0, item.offsetLeft - window.innerWidth * 0.2)));
   });

@@ -8,6 +8,7 @@ export const store = {
   par: { x: 0, y: 0 }, // the painting's parallax offset, set by the shader
   reduced: false, // the visitor asked for less motion
   still: false, // the visitor paused the animation
+  sound: false, // the visitor turned the sound on
   phone: false,
   listeners: new Set(),
 };
@@ -17,6 +18,19 @@ export const listen = (fn) => {
   store.listeners.add(fn);
   return () => store.listeners.delete(fn);
 };
+
+// the sound engine loads on the first press, so nobody pays for it unasked
+export function toggleSound() {
+  store.sound = !store.sound;
+  emit('sound', store.sound);
+  import('./sound').then(({ setSound }) => setSound(store.sound));
+}
+
+export function setStill(v) {
+  store.still = v;
+  localStorage.setItem('still', v ? '1' : '0');
+  emit('still', v);
+}
 
 // moving things stop when either is true
 export const calm = () => store.reduced || store.still;

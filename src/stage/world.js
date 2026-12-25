@@ -42,7 +42,7 @@ void main(){
 const mixFrag = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
-uniform sampler2D uField, uSoft, uWind; uniform vec4 uBand[2]; uniform vec3 uTint; uniform float uTime, uAspect, uDrift, uAny;
+uniform sampler2D uField, uSoft, uWind; uniform vec4 uBand[2]; uniform vec3 uTint; uniform float uTime, uAspect, uDrift, uAny, uClear;
 ${NOISE}
 void main(){
   vec2 w = texture2D(uWind, vUv).xy;
@@ -62,13 +62,16 @@ void main(){
     float open = smoothstep(.12, 1.7, length(w)) * .3;
     float dens = m * (.9 + (fine - .5) * .16) * (1. - open);
     vec3 soft = texture2D(uSoft, vUv - w * .02).rgb;
-    col = mix(col, soft, smoothstep(0., .45, m));
+    col = mix(col, soft, smoothstep(0., .45, m * uClear));
     col = mix(col, uTint * (.965 + n * .06), clamp(dens, 0., .95));
   }
   // a breath of paper grain hides banding in the sky
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .012;
   gl_FragColor = vec4(col, 1.);
 }`;
+
+// how thick the mist is over the section about work, where the field shows through
+const THIN = 0.66;
 
 export function startWorld(canvas, { phone, onReady, onFail }) {
   let renderer;
@@ -96,7 +99,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
   const quad = new PlaneGeometry(2, 2);
   const mixU = {
     uField: { value: null }, uSoft: { value: null }, uWind: { value: wind.texture }, uBand: { value: [new Vector4(2, 3, 0, 0.3), new Vector4(2, 3, 0, 0.3)] },
-    uTint: { value: new Vector3(1, 1, 1) }, uTime: { value: 0 }, uAspect: { value: 1 }, uDrift: { value: 0 }, uAny: { value: 0 },
+    uTint: { value: new Vector3(1, 1, 1) }, uTime: { value: 0 }, uAspect: { value: 1 }, uDrift: { value: 0 }, uAny: { value: 0 }, uClear: { value: 1 },
   };
   const page = new Mesh(quad, new ShaderMaterial({ vertexShader: flat, fragmentShader: mixFrag, uniforms: mixU, depthTest: false, depthWrite: false }));
   page.frustumCulled = false;
@@ -268,19 +271,24 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     let used = 0;
     let cover = 0;
     let hidden = false;
+    let clearer = 1;
     for (const b of layout.bands) {
       let top = (b.top - y) / H;
       const bottom = (b.bottom - y) / H;
       if (top > 1.45 || bottom < -0.45 || used > 1) continue;
       if (b.low) top = Math.max(top + 0.45, Math.min(LOW, bottom - 1 + LOW)); // and it leaves together with the words on it
       const v = bands[used++];
-      v.set(top, bottom, 1, b.low ? 0.24 : 0.34);
-      cover += clamp(Math.min(1, bottom) - Math.max(0, top), 0, 1);
-      if (!b.low && top < -0.4 && bottom > 1.4) hidden = true;
+      const thick = b.thin ? THIN : 1;
+      const here = clamp(Math.min(1, bottom) - Math.max(0, top), 0, 1);
+      v.set(top, bottom, thick, b.low ? 0.24 : 0.34);
+      cover += here * thick;
+      if (b.thin) clearer = 1 - here * 0.6; // and the field behind it stays nearly sharp
+      if (!b.low && !b.thin && top < -0.4 && bottom > 1.4) hidden = true;
     }
     for (let i = used; i < 2; i++) bands[i].set(3, 4, 0, 0.3);
     const misty = used > 0;
     mixU.uAny.value = misty ? 1 : 0;
+    mixU.uClear.value = clearer;
     mixU.uTime.value = t;
     mixU.uDrift.value = -y / H * 0.35;
     const tint = blend('tint', season);
@@ -300,12 +308,12 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     }
     if (trav < 1) popped = false;
     flyers.step(still ? 0 : dt, t, season, p, still);
-    branch.step(t, season, gust, trav, look0, live ? clamp((t - 0.2) * 1.2, still ? 1 : 0, 1) : 0);
+    branch.step(t, season, gust, trav, look0, live ? 1 : 0); // solid from its first frame: it takes over from the same branch in the still picture
     kite.step(dt, t, sky * clamp((season - 3.5) * 3, 0, 1), p, gust, still);
 
     // things in the air
     const clear = 1 - cover * 0.55;
-    motes.step(still ? 0 : dt, season, 0.05 + gust * 0.13, still ? 0 : -dy, still ? 0 : clear);
+    motes.step(still ? 0 : dt, season, 0.05 + gust * 0.13, still ? 0 : -dy, still ? 0 : clear, bands);
     rain.step(t, still ? 0 : wet * (1 - cover * 0.6), 0.1 + gust * 0.22);
     ribbons.step(dt, p, 0.75 + gust, still ? 0 : 1 - cover * 0.5);
     cloths?.step(dt, t, W, H, gust, !!layout.rail && y > layout.rail.top - H * 1.3 && y < layout.rail.bottom + H * 0.3);
@@ -447,6 +455,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     dongle?.dispose();
     [big, small, s1, s2].forEach((r) => r.dispose());
     renderer.dispose();
+    renderer.forceContextLoss(); // a browser allows only a few at a time
   }
   if (import.meta.env.DEV) window.__world = { renderer, lens, field, wind, get level() { return level; }, set level(v) { level = v; resize(); } };
   store.wind = wind;

@@ -3,6 +3,16 @@ const env = import.meta.env;
 const github = env.VITE_GITHUB_URL.replace(/\/$/, '');
 const gh = github + '/';
 
+// where an extension can be installed, and its code
+const extension = (slug, repo = slug) => {
+  const publisher = env.VITE_OPENVSX_URL.replace(/\/$/, '').split('/').pop();
+  return [
+    { label: 'Install from the VS Code Marketplace', href: `https://marketplace.visualstudio.com/items?itemName=${publisher}.${slug}` },
+    { label: 'Install from Open VSX', href: `https://open-vsx.org/extension/${publisher}/${slug}` },
+    { label: 'GitHub', href: gh + repo },
+  ];
+};
+
 export const LINKS = {
   github,
   linkedin: env.VITE_LINKEDIN_URL,
@@ -19,6 +29,10 @@ export const HERO = {
 export const INTRO =
   'I build web apps, AI tools and the small extensions that make coding easier. When something real breaks, a blender or a build, I like being the one who fixes it.';
 
+// A number shows two bars, before and now. from and to are only their lengths; ratio puts them in words.
+// Where you know the measured times, add them as was and now, such as { …, was: '4 s', now: '0.8 s' }:
+// they are printed next to the bars, and the ratio sentence goes.
+// TODO: every was and now below is a PLACEHOLDER that only fits the percentage. Put in the real ones before publishing.
 export const WORK = {
   intro: 'What I built, and what got better because of it.',
   roles: [
@@ -26,19 +40,21 @@ export const WORK = {
       title: 'Solution Analyst',
       when: 'Jul 2025 to now',
       text: 'Built a multi-agent AI dashboard builder, then made it fast.',
+      hard: 'The hard part was trusting the agents: one malformed answer could break a whole dashboard, and a model gives a different answer each time. So every agent has a strict contract for its tools, its output is checked before the next one uses it, and a failed step retries or falls back.',
       nums: [
-        ['about ', 50, '%', 'less manual analysis'],
-        ['', 80, '%', 'lower load latency'],
-        ['', 40, '%', 'faster chart rendering'],
+        { about: true, n: 50, unit: '%', label: 'less manual analysis', from: 100, to: 50, was: '4 hours a report', now: '2 hours', ratio: 'Where an hour went before, about 30 minutes go now.' },
+        { n: 80, unit: '%', label: 'lower load latency', from: 100, to: 20, was: '6 s', now: '1.2 s', ratio: 'For every 10 seconds of waiting before, there are 2 now.' },
+        { about: true, n: 40, unit: '%', label: 'faster chart rendering', from: 140, to: 100, was: '1.4 s a chart', now: '1 s', ratio: 'In the time 10 charts took before, about 14 are drawn now.' },
       ],
     },
     {
       title: 'Programmer Analyst',
       when: 'Jul 2023 to Jun 2025',
       text: 'Built a healthcare platform with a live three-way chat, and moved it to TypeScript.',
+      hard: 'The hard part was the three-way chat: a customer, an agent and an AI assistant all writing in one live conversation. Every message had to reach all three at once over WebSockets, in one session that keeps track of who is in it.',
       nums: [
-        ['', 12, '+', 'modules shipped'],
-        ['', 35, '%+', 'fewer repeat API calls, with RTK Query'],
+        { n: 12, unit: '+', label: 'feature modules shipped, all in one healthcare platform' },
+        { n: 35, unit: '%+', label: 'fewer repeat API calls, with RTK Query', from: 100, to: 65, was: '200 a session', now: '130', ratio: 'Of every 100 requests sent before, 65 or fewer are sent now.' },
       ],
     },
   ],
@@ -100,10 +116,8 @@ export const PROJECTS = [
       'One click to run, stop or restart, with live status.',
       'Opens dev-server links and runs commands in ordered groups.',
     ],
-    links: [
-      { label: 'GitHub', href: gh + 'task-hub' },
-      { label: 'Open VSX', href: LINKS.openvsx.replace('/namespace/', '/extension/') + '/task-hub' },
-    ],
+    hard: 'Stop did not really stop. It closed the shell, but the dev server that the shell had started lived on and kept its port, so the next run failed. Now every command runs in a process group of its own, and Stop asks the whole group to end, then forces it. Windows has no such groups, so there it ends the whole process tree instead.',
+    links: extension('task-hub'),
     shot: '/images/projects/taskhub-hero.webp',
     alt: 'Task Hub sidebar in VS Code listing project scripts with run buttons',
     cover: { src: '/images/projects/taskhub-sidebar.webp', w: 374, h: 736, tall: true },
@@ -119,7 +133,8 @@ export const PROJECTS = [
       'Colour presets and a filter by author.',
       'Turn it on or off any time with Ctrl+Alt+W.',
     ],
-    links: [{ label: 'GitHub', href: gh + 'Git-Commit-Code-Visualizer' }],
+    hard: 'The highlights kept landing on the wrong lines. A diff mixes added, removed and unchanged lines, and every removed line that I counted pushed all the highlights below it further off. Now it reads the starting line from the head of each changed block and counts only the lines that are still in the file.',
+    links: extension('where-was-i', 'Git-Commit-Code-Visualizer'),
     shot: '/images/projects/wherewasi-highlights.webp',
     alt: 'Code editor with the lines from the last commit highlighted in soft colours',
     cover: { src: '/images/projects/wherewasi-editor.webp', w: 963, h: 516 },
@@ -135,7 +150,8 @@ export const PROJECTS = [
       'Lists them in a Leftovers section in Source Control.',
       'Quick fixes clean a whole file at once.',
     ],
-    links: [{ label: 'GitHub', href: gh + 'clean-push' }],
+    hard: 'Deleting a line is easy; deleting it without breaking the code is not. Take the console.log out of “if (debug) console.log(x)” and the next statement quietly becomes the body of the if. So it first tells code from comments and strings, offers to remove only a whole statement, takes a call over several lines as one, and leaves a pass in a Python block that would end up empty.',
+    links: extension('clean-push'),
     shot: '/images/projects/cleanpush-leftovers.webp',
     alt: 'Source Control panel listing leftover console.log and TODO lines',
     cover: { src: '/images/projects/cleanpush-sidebar.webp', w: 420, h: 712, tall: true },

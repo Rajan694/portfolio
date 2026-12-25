@@ -24,7 +24,8 @@ void main(){
   // swinging towards the viewer makes it a little wider and shorter
   vec2 c = uRect.xy + uRect.zw * vec2(.5, 0.);
   at += (at - c) * vec2(z * .05, -abs(z) * .07);
-  at.x += (z * .075 + uGust * .02 * p.y) * uRect.w;
+  // the push follows the shorter side: a tall narrow cloth would fold over itself and look notched
+  at.x += (z * .075 + uGust * .02 * p.y) * min(uRect.z, uRect.w);
   vUv = p;
   vShade = 1. + clamp(zx * .085, -.3, .22) - clamp(zy * .05, -.1, .16);
   gl_Position = projectionMatrix * viewMatrix * vec4(at, 0., 1.);

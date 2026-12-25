@@ -22,6 +22,7 @@ export function Backdrop() {
   const canvas = useRef();
   const stack = useRef();
   const [fallback, setFallback] = useState(false);
+  const [phone, setPhone] = useState(null); // which crop of the painting this screen needs; not known before the page runs
 
   // the season clock: smooths the scroll season and pours it into the theme colours
   useEffect(() => {
@@ -64,8 +65,19 @@ export function Backdrop() {
 
   useEffect(() => {
     const mq = window.matchMedia(PHONE_QUERY);
-    const phone = mq.matches;
-    store.phone = phone;
+    const turn = () => {
+      store.phone = mq.matches;
+      setPhone(mq.matches);
+    };
+    turn();
+    mq.addEventListener?.('change', turn);
+    return () => mq.removeEventListener?.('change', turn);
+  }, []);
+
+  // turning a phone sideways swaps the crop, so the field starts again on a new canvas.
+  // The page itself stays, with everything typed into the form.
+  useEffect(() => {
+    if (phone === null) return;
     const html = document.documentElement;
     let stop;
     let cancelled = false;
@@ -87,15 +99,12 @@ export function Backdrop() {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
     if (document.readyState === 'complete') idle(start);
     else window.addEventListener('load', () => idle(start), { once: true });
-    // turning a phone sideways swaps the painting crop, so start again with the right one
-    const swap = () => location.reload();
-    mq.addEventListener?.('change', swap);
     return () => {
       cancelled = true;
+      html.classList.remove('gl'); // the still picture and the plain letters stand in until the new field is ready
       stop?.();
-      mq.removeEventListener?.('change', swap);
     };
-  }, []);
+  }, [phone]);
 
   const picture = (id, lazy) => (
     <picture key={id}>
@@ -112,7 +121,7 @@ export function Backdrop() {
           {SEASONS.map((s) => picture(s.id, true))}
         </div>
       ) : null}
-      <canvas className="backdrop__gl" ref={canvas} />
+      <canvas key={phone ? 'phone' : 'wide'} className="backdrop__gl" ref={canvas} />
     </div>
   );
 }

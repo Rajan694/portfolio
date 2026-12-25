@@ -19,9 +19,8 @@ Things to try:
 - Sweep the cursor over the rice, the letters or the hanging screenshots.
 - Click anywhere for a gust.
 - Drag the dongle to turn it.
-- Click the logo to open the sidebar, with the sections, sound and a pause button.
-- Turn the sound on. Each season has its own: rain, frogs and thunder, then birds, then bees and a dove, then dry rice and finches, then crickets. They fade into each other as you scroll, and all of it is made in the browser, so there are no audio files.
-- Pause the motion to hold everything still.
+- Click the three bars in the corner to open the sidebar.
+- Press "Hear the rain". Once the first screen has gone, the same switch waits in the corner. Each season has its own: rain, frogs and thunder, then birds, then bees and a dove, then dry rice and finches, then crickets. They fade into each other as you scroll, and all of it is made in the browser, so there are no audio files.
 
 ## Built with
 

@@ -2,7 +2,7 @@
 // the jack cap, the shell with its USB-C port, the vape battery, the neckband's board, the base.
 import {
   BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType,
-  LatheGeometry, LinearFilter, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene,
+  LatheGeometry, LinearFilter, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, SRGBColorSpace, Scene,
   ShaderMaterial, Shape, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderTarget,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -242,6 +242,9 @@ export function createDongle(renderer, { onChange }) {
 
   const old = new Color();
   const v = new Vector3();
+  const X = new Vector3(1, 0, 0);
+  const Y = new Vector3(0, 1, 0);
+  const q = new Quaternion();
   let far = 9;
   let upright = false;
   let words = null;
@@ -303,6 +306,10 @@ export function createDongle(renderer, { onChange }) {
       else if (!home) home = { at: Math.round(turn / (Math.PI * 2)) * Math.PI * 2, hand };
       // open, it turns its port to the visitor; dragging still works from there
       body.rotation.y = home ? mix(turn, home.at + 0.18 + hand - home.hand + (still ? 0 : Math.sin(t * 0.5) * 0.14), smooth(0, 0.8, e)) : turn;
+      // lying down, its cap turns to the visitor, so the jack can be seen and not only its name
+      top.quaternion.setFromAxisAngle(Y, -body.rotation.y);
+      top.quaternion.multiply(q.setFromAxisAngle(X, flat ? 0.9 * smooth(0.35, 0.95, e) : 0));
+      top.quaternion.multiply(q.setFromAxisAngle(Y, body.rotation.y));
       tilt.rotation.z = flat ? mix(-0.14, -Math.PI / 2 + 0.16, smooth(0.05, 0.95, e)) : mix(-0.14, -0.06, e);
       tilt.rotation.x = mix(0.34, flat ? 0.12 : 0.26, e) + nod;
       tilt.position.x = flat ? 0.62 * e + 0.5 * Math.sin(Math.PI * Math.min(1, e * 1.1)) : 0; // swings wide of the text on its way
@@ -347,6 +354,8 @@ export function createDongle(renderer, { onChange }) {
       target.dispose();
       env.dispose();
       if (!stage) return;
+      stage.classList.remove('is-upright', 'is-held');
+      stage.style.removeProperty('--arm');
       stage.removeEventListener('pointerdown', down);
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerup', up);
