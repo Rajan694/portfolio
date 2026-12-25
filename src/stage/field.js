@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { GUST, NOISE, TURN } from './glsl';
 import { F, HORIZON, KEPT, PHONE_X, RATIO } from './lens';
-import { plate, SEASONS } from '@/content';
+import { plate, SEASONS } from '@/content/seasons';
 import { picture } from './picture';
 
 const NEAR = 1.0;

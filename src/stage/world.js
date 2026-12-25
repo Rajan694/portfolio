@@ -4,7 +4,7 @@ import {
   LinearFilter, Mesh, NeutralToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { dipAt, gsap, layout, railAt, skyAt, walkAt } from '@/lib/scroll';
-import { blend, SEASONS } from '@/content';
+import { blend, SEASONS } from '@/content/seasons'; // not the barrel: a text edit in data.js would restart the field
 import { calm, store } from '@/lib';
 import { createFlyers, createMotes, createRain, createRibbons } from './air';
 import { createBranch } from './branch';

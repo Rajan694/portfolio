@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { SEASONS, still } from '@/content';
+import { SEASONS, still } from '@/content/seasons'; // not the barrel: a text edit in data.js would restart the field
 import { PHONE_QUERY, useLiveField, usePhoneCrop, useSeasonClock } from '@/hooks';
 import { cn } from '@/lib';
 
@@ -26,11 +26,11 @@ const Still = ({ id, stacked }) => (
   and the mist under the text is plain CSS.
 */
 const Backdrop = () => {
-  const canvas = useRef();
+  const field = useRef();
   const stack = useRef();
   useSeasonClock(stack);
   const phone = usePhoneCrop();
-  const fallback = useLiveField(canvas, phone);
+  const fallback = useLiveField(field, phone);
 
   return (
     <div className="fixed inset-0 -z-1 h-lvh overflow-hidden" data-backdrop aria-hidden="true">
@@ -42,12 +42,7 @@ const Backdrop = () => {
           ))}
         </div>
       ) : null}
-      <canvas
-        key={phone ? 'phone' : 'wide'}
-        className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-1000 gl:opacity-100 no-gl:hidden"
-        data-backdrop-gl
-        ref={canvas}
-      />
+      <div className="absolute inset-0 opacity-0 transition-opacity duration-1000 gl:opacity-100 no-gl:hidden" ref={field} />
     </div>
   );
 };

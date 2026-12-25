@@ -9,14 +9,16 @@ export const usePageMotion = () => {
     const onMq = () => (store.reduced = mq.matches);
     mq.addEventListener?.('change', onMq);
     let alive = true;
+    let stopScroll;
     let stopCursor;
     loadScroll().then(({ startScroll }) => {
       if (!alive) return;
-      startScroll();
+      stopScroll = startScroll();
       if (!store.reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) import('@/lib/cursor').then(({ startCursor }) => alive && (stopCursor = startCursor()));
     });
     return () => {
       alive = false;
+      stopScroll?.();
       stopCursor?.();
       mq.removeEventListener?.('change', onMq);
     };

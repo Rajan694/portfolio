@@ -113,35 +113,54 @@ const onScroll = () => {
   if (r) r.track.style.transform = `translate3d(${(-railAt(y) * layout.rail.over).toFixed(2)}px,0,0)`;
 };
 
+// Returns a function that undoes all of it, so a hot update can start it again.
 export const startScroll = () => {
+  const undo = [];
   measure();
   if (!store.reduced) {
-    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
+    const smoothed = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
+    const raf = (t) => smoothed.raf(t * 1000);
+    lenis = smoothed;
     lenis.on('scroll', ScrollTrigger.update);
     lenis.on('scroll', onScroll);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
+    undo.push(() => {
+      gsap.ticker.remove(raf);
+      smoothed.destroy();
+      lenis = null;
+    });
   } else {
     window.addEventListener('scroll', onScroll, { passive: true });
+    undo.push(() => window.removeEventListener('scroll', onScroll));
   }
   ScrollTrigger.addEventListener('refreshInit', measure);
-  ScrollTrigger.addEventListener('refresh', () => {
+  const onRefresh = () => {
     measure();
     onScroll();
-  });
+  };
+  ScrollTrigger.addEventListener('refresh', onRefresh);
   let queued;
-  new ResizeObserver(() => {
+  const watch = new ResizeObserver(() => {
     clearTimeout(queued);
     queued = setTimeout(() => ScrollTrigger.refresh(), 60);
-  }).observe(document.body);
+  });
+  watch.observe(document.body);
+  undo.push(() => {
+    ScrollTrigger.removeEventListener('refreshInit', measure);
+    ScrollTrigger.removeEventListener('refresh', onRefresh);
+    clearTimeout(queued);
+    watch.disconnect();
+  });
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   onScroll();
   store.season = store.seasonTarget;
-  setupScenes();
-  keepFocusInView();
+  const scenes = gsap.context(() => setupScenes(undo));
+  undo.push(() => scenes.revert(), keepFocusInView());
+  return () => undo.forEach((fn) => fn());
 };
 
-const setupScenes = () => {
+const setupScenes = (undo) => {
   // big numbers count up once, on the way in
   gsap.utils.toArray('[data-count]').forEach((el) => {
     if (store.reduced) return;
@@ -154,6 +173,7 @@ const setupScenes = () => {
       once: true,
       onEnter: () => gsap.to(state, { v: end, duration: 1.5, ease: 'power3.out', onUpdate: () => (digits.textContent = Math.round(state.v)) }),
     });
+    undo.push(() => gsap.killTweensOf(state));
   });
   if (store.reduced) return;
 
@@ -180,7 +200,7 @@ const setupScenes = () => {
     const dir = Number(el.dataset.marquee);
     let x = 0;
     let push = 0;
-    gsap.ticker.add((_, ms) => {
+    const run = (_, ms) => {
       const w = row.scrollWidth / 2;
       if (!w || store.still) return;
       const r = el.getBoundingClientRect();
@@ -188,18 +208,23 @@ const setupScenes = () => {
       push += (Math.abs(store.speed || 0) - push) * 0.08;
       x = (((x + dir * (0.045 + push * 0.012) * Math.min(50, ms)) % w) + w) % w;
       row.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`;
-    });
+    };
+    gsap.ticker.add(run);
+    undo.push(() => gsap.ticker.remove(run));
   });
 };
 
 // tabbing to a project further along the line scrolls the page to it
 const keepFocusInView = () => {
-  document.querySelector('[data-track]')?.addEventListener('focusin', (e) => {
+  const track = document.querySelector('[data-track]');
+  const follow = (e) => {
     const r = layout.rail;
     if (!r || e.target.tabIndex < 0 || !e.target.matches(':focus-visible')) return;
     const item = e.target.closest('[data-hang], [data-panel]');
     if (item) window.scrollTo(0, r.top + Math.min(r.over, Math.max(0, item.offsetLeft - window.innerWidth * 0.2)));
-  });
+  };
+  track?.addEventListener('focusin', follow);
+  return () => track?.removeEventListener('focusin', follow);
 };
 
 export const lockScroll = (on) => {

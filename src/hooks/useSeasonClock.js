@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { blend } from '@/content';
+import { blend } from '@/content/seasons';
 import { emit, store } from '@/lib';
 
 // Smooths the scroll season and pours it into the theme colours.
