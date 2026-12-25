@@ -4,10 +4,12 @@ import { PAGES } from '@/content';
 import { arrive, lockScroll, store } from '@/lib';
 import CornerButton from './CornerButton';
 import Menu from './Menu';
+import MotionButton from './MotionButton';
 import SoundButton from './SoundButton';
 
-/* The three bars in the corner, and the sidebar they open.
-   The sound switch joins them once the first screen, with its own rain button, has gone. */
+/* The pause button and the three bars in the corner, and the sidebar they open.
+   The sound switch joins them once the first screen, with its own rain button, has gone.
+   On a small screen they would lie on the text, so they leave on the way down and are back on the way up. */
 const Nav = () => {
   const side = useRef();
   const timer = useRef();
@@ -44,9 +46,9 @@ const Nav = () => {
   };
 
   return (
-    <header className="fixed top-(--gap) right-(--gap) z-20 flex gap-2 [--gap:clamp(12px,2.4vw,32px)] [--logo:clamp(46px,3.5vw,54px)]">
-      {/* the pause button is hidden for good; to bring it back, put <MotionButton /> (./MotionButton) on this line */}
+    <header className="fixed top-(--gap) right-(--gap) z-20 flex gap-2 transition-transform duration-400 ease-soft [--gap:clamp(12px,2.4vw,32px)] [--logo:clamp(46px,3.5vw,54px)] motion-reduce:transition-none max-lg:going-down:not-has-focus-visible:-translate-y-[calc(100%+var(--gap)*2)]">
       <SoundButton />
+      <MotionButton />
       <CornerButton onClick={show} aria-label="Menu" aria-haspopup="dialog" data-magnet>
         <BarsIcon />
       </CornerButton>

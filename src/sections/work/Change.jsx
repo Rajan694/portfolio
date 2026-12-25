@@ -1,6 +1,6 @@
 import { cn } from '@/lib';
 
-// Before and now, as two stalks of the right length, with the measured times or the ratio in words.
+// Before and now, as two stalks of the right length, with the measured times beside them. ratio adds a sentence where the bars alone could mislead.
 // Both rows share one grid, so a long value can't squeeze its own bar and spoil the comparison.
 const Change = ({ from, to, was, now, ratio }) => {
   const most = Math.max(from, to);
@@ -23,7 +23,7 @@ const Change = ({ from, to, was, now, ratio }) => {
           {value ? <b className="col-start-3 font-[650]">{value}</b> : null}
         </span>
       ))}
-      {was && now ? null : <span className="col-span-full leading-[1.4] font-medium text-body">{ratio}</span>}
+      {ratio ? <span className="col-span-full leading-[1.4] font-medium text-body">{ratio}</span> : null}
     </dd>
   );
 };

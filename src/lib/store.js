@@ -5,7 +5,6 @@ export const store = {
   season: 0, // smoothed season
   progress: 0, // 0..1 through the whole page
   pointer: { x: -1, y: -1, vx: 0, vy: 0, active: false }, // CSS pixels
-  par: { x: 0, y: 0 }, // the painting's parallax offset, set by the shader
   reduced: false, // the visitor asked for less motion
   still: false, // the visitor paused the animation
   sound: false, // the visitor turned the sound on
@@ -28,8 +27,19 @@ export const toggleSound = () => {
 
 export const setStill = (v) => {
   store.still = v;
-  localStorage.setItem('still', v ? '1' : '0');
+  try {
+    localStorage.setItem('still', v ? '1' : '0');
+  } catch {
+    // storage is blocked: the choice lasts until the page is closed
+  }
   emit('still', v);
+};
+export const wasStill = () => {
+  try {
+    return localStorage.getItem('still') === '1';
+  } catch {
+    return false;
+  }
 };
 
 // moving things stop when either is true

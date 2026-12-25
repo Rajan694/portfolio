@@ -16,9 +16,11 @@ const Note = ({ title, children, ...rest }) => (
 const About = () => (
   <>
     <Mist className="pt-[16vh] pb-[10vh]" id="about" aria-labelledby="about-title">
-      <Container className="grid gap-[9vh]">
-        <Rise id="about-title">{ABOUT.title.join(' ')}</Rise>
-        <div className="mr-[8vw] ml-auto grid max-w-[34em] gap-5.5 text-[clamp(19px,1.55vw,23px)] leading-[1.45] max-lg:mx-0">
+      <Container className="grid grid-cols-split gap-x-split gap-y-[9vh] max-lg:grid-cols-1">
+        <Rise id="about-title" className="col-span-full">
+          {ABOUT.title.join(' ')}
+        </Rise>
+        <div className="grid max-w-[34em] gap-5.5 text-[clamp(19px,1.55vw,23px)] leading-[1.45] lg:col-start-2">
           {ABOUT.paras.map((p) => (
             <Reveal as="p" key={p}>
               {p}
@@ -27,7 +29,7 @@ const About = () => (
         </div>
       </Container>
       <Dongle dongle={ABOUT.dongle} />
-      <Container className="grid grid-cols-2 gap-[6vw] py-[8vh] text-[20px] leading-[1.4] max-lg:grid-cols-1 max-lg:gap-10">
+      <Container className="grid grid-cols-split gap-x-split py-[8vh] text-[20px] leading-[1.4] max-lg:grid-cols-1 max-lg:gap-10">
         <Note title="Fixed so far, 20 and counting">{repairs}.</Note>
         <Note title="On the bench now" delay={0.1}>
           {ABOUT.now}

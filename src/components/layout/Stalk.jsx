@@ -43,10 +43,10 @@ const Leaf = ({ href, label, at, right }) => (
 );
 
 /* The scroll bar of this field: a rice stalk that grows as you walk, one leaf for every section.
-   It waits for the first screen to pass, and leaves while the projects go by. */
+   It waits for the first screen to pass, and leaves while the skills and the projects go by. */
 const Stalk = () => (
   <nav
-    className="invisible fixed top-1/2 right-3.5 z-15 h-[min(46vh,420px)] w-10 -translate-y-1/2 opacity-0 transition-[opacity,visibility] duration-400 past-first:visible past-first:opacity-100 hanging:invisible hanging:opacity-0 max-lg:hidden"
+    className="invisible fixed top-1/2 right-3.5 z-15 h-[min(46vh,420px)] w-10 -translate-y-1/2 opacity-0 transition-[opacity,visibility] duration-400 past-first:visible past-first:opacity-100 crossed:invisible crossed:opacity-0 max-xl:hidden"
     data-stalk
     aria-label="Progress through the page"
   >

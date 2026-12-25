@@ -25,7 +25,7 @@ const Work = () => (
           <Role key={r.title} role={r} />
         ))}
       </Container>
-      <div className="mt-[10vh] grid gap-1.5" role="group" aria-label="Tools I use">
+      <div className="mt-[10vh] grid gap-1.5" role="group" aria-label="Tools I use" data-train>
         <Marquee items={WORK.skills.slice(0, half)} dir={1} />
         <Marquee items={WORK.skills.slice(half)} dir={-1} />
       </div>

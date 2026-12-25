@@ -20,6 +20,7 @@ export const layout = {
   sky: null,
   rail: null,
   dongle: null,
+  train: null,
   rain: 0,
   walk: new Float32Array(2),
 };
@@ -68,6 +69,8 @@ export const measure = () => {
   layout.rain = box(document.querySelector('#top')).bottom - 60; // the first screen, with its rain button, has scrolled off here
   const dongle = document.querySelector('[data-dongle]');
   layout.dongle = dongle ? box(dongle) : null;
+  const train = document.querySelector('[data-train]');
+  layout.train = train ? box(train) : null;
   // the stalk's leaves sit where their sections start
   document.querySelectorAll('[data-to]').forEach((el) => {
     const to = document.querySelector(el.dataset.to);
@@ -115,6 +118,8 @@ export const railAt = (y) => {
   return r && r.over ? clamp01((y - r.top) / r.over) : 0;
 };
 
+let turnedAt = 0; // where the scroll last went on by more than a tremble of the finger
+
 const onScroll = () => {
   const y = window.scrollY;
   store.progress = clamp01(y / layout.max);
@@ -122,13 +127,20 @@ const onScroll = () => {
   for (const t of layout.turns) s += smooth((y - t.at + t.half) / (2 * t.half));
   store.seasonTarget = s;
   store.speed = lenis ? lenis.velocity : 0;
-  const r = layout.rail;
+  const { rail: r, train, vh } = layout;
   const root = document.documentElement.classList;
   // the corner takes over the sound button when the one on the first screen has gone
-  root.toggle('past-hero', store.reduced ? y > layout.rain : y > layout.vh * 0.3);
-  root.toggle('past-first', y > layout.vh * 1.1);
-  root.toggle('is-hanging', !!r && y > r.top - layout.vh * 0.6 && y < r.bottom - layout.vh * 0.6);
-  if (r) r.track.style.transform = `translate3d(${(-railAt(y) * layout.rail.over).toFixed(2)}px,0,0)`;
+  root.toggle('past-hero', store.reduced ? y > layout.rain : y > vh * 0.3);
+  root.toggle('past-first', y > vh * 1.1);
+  // the projects and the skills run across the whole page, right through the place of the stalk
+  const hanging = !!r && y > r.top - vh * 0.6 && y < r.bottom - vh * 0.6;
+  const passing = !!train && y > train.top - vh * 0.8 && y < train.bottom - vh * 0.2;
+  root.toggle('is-crossed', hanging || passing);
+  if (Math.abs(y - turnedAt) > 8) {
+    root.toggle('going-down', y > turnedAt && y > vh * 0.3);
+    turnedAt = y;
+  }
+  if (r) r.track.style.transform = `translate3d(${(-railAt(y) * r.over).toFixed(2)}px,0,0)`;
 };
 
 // Returns a function that undoes all of it, so a hot update can start it again.
@@ -219,21 +231,19 @@ const setupScenes = (undo) => {
   // text under the opening name leaves before the camera walks through the letters
   const out = document.querySelector('[data-leave]');
   if (out) {
-    gsap.utils
-      .toArray('[data-leave]')
-      .forEach((el) =>
-        gsap.fromTo(
-          el,
-          { autoAlpha: 1, y: 0 },
-          {
-            autoAlpha: 0,
-            y: -40,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: { trigger: '#top', start: 'top top', end: '+=38%', scrub: true },
-          },
-        ),
-      );
+    gsap.utils.toArray('[data-leave]').forEach((el) =>
+      gsap.fromTo(
+        el,
+        { autoAlpha: 1, y: 0 },
+        {
+          autoAlpha: 0,
+          y: -40,
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: { trigger: '#top', start: 'top top', end: '+=38%', scrub: true },
+        },
+      ),
+    );
   }
 
   // skills run past like a train; scrolling pushes them along

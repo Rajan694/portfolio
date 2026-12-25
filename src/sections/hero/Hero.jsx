@@ -29,10 +29,10 @@ const Hero = () => (
     <div className="sticky top-0 h-svh" data-stick>
       <Name />
       <div
-        className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-8 px-edge pb-[34px] max-sm:portrait:flex-col max-sm:portrait:items-start max-sm:portrait:gap-4.5 max-sm:portrait:pb-7 short:landscape:gap-5 short:landscape:pb-4"
+        className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-8 px-gutter pb-[34px] max-lg:portrait:flex-col max-lg:portrait:items-start max-lg:portrait:gap-4.5 max-sm:portrait:pb-7 short:landscape:gap-5 short:landscape:pb-4"
         data-leave
       >
-        <p className="max-w-[17em] text-[clamp(20px,1.9vw,28px)] leading-[1.2] font-semibold text-white text-shadow-[0_1px_14px_rgb(10_26_18/0.55),0_0_2px_rgb(10_26_18/0.4)] short:landscape:text-[17px]">
+        <p className="max-w-[17em] text-[clamp(20px,1.9vw,34px)] leading-[1.2] font-semibold text-white text-shadow-[0_1px_14px_rgb(10_26_18/0.55),0_0_2px_rgb(10_26_18/0.4)] short:landscape:text-[17px]">
           {HERO.line}
         </p>
         {/* on a phone, contact and rain sit side by side below the first button */}

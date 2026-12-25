@@ -285,7 +285,7 @@ export const createRain = (scene, wind, { phone }) => {
 
 /* Lines of moving air. Each one is a point carried by the wind that remembers where it has been. */
 export const createRibbons = (scene, wind, { phone }) => {
-  const R = phone ? 4 : 9; // the last one follows the cursor
+  const R = phone ? 3 : 6; // the last one follows the cursor
   const P = 56;
   const verts = new Float32Array(R * P * 2 * 3);
   const info = new Float32Array(R * P * 2 * 2); // side, alpha
@@ -376,7 +376,7 @@ export const createRibbons = (scene, wind, { phone }) => {
             if (!next || Math.hypot(head[0] - next[0], head[1] - next[1]) > H * 0.011) l.pts.unshift([l.x, l.y]);
             else ((head[0] = l.x), (head[1] = l.y));
             if (l.pts.length > P) l.pts.pop();
-            alpha = Math.min(1, l.life * 1.4) * clamp((l.long + 0.7 - l.life) / 0.8, 0, 1) * 0.46 * vis;
+            alpha = Math.min(1, l.life * 1.4) * clamp((l.long + 0.7 - l.life) / 0.8, 0, 1) * 0.3 * vis;
           }
         }
         const pts = l.pts;

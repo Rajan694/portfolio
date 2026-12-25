@@ -19,7 +19,7 @@ Things to try:
 - Sweep the cursor over the rice, the letters or the hanging screenshots.
 - Click anywhere for a gust.
 - Drag the dongle to turn it.
-- Click the three bars in the corner to open the sidebar.
+- Click the three bars in the corner to open the sidebar. The button beside them holds the whole field still.
 - Press "Hear the rain". Once the first screen has gone, the same switch waits in the corner. Each season has its own: rain, frogs and thunder, then birds, then bees and a dove, then dry rice and finches, then crickets. They fade into each other as you scroll, and all of it is made in the browser, so there are no audio files.
 
 ## Built with
@@ -64,13 +64,13 @@ The site runs on <http://localhost:8787>; set `PORT` to change it. It serves the
 
 Everything lives in `.env`. See [`.env.example`](.env.example) for the full list.
 
-| Variable                                                                                              | What it is                                                                    |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_OPENVSX_URL`, `VITE_MARKETPLACE_URL`, `VITE_SONARE_URL` | Public profile and project links                                              |
-| `VITE_RESUME_URL`                                                                                     | Link to the résumé PDF. Leave it empty to hide the résumé buttons             |
-| `VITE_SITE_URL`                                                                                       | The site's address, used for the share-image link                             |
-| `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`                                                        | Contact form mail settings. Without them the form points visitors to LinkedIn |
-| `PORT`                                                                                                | Server port                                                                   |
+| Variable                                                                      | What it is                                                                    |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_OPENVSX_URL`, `VITE_SONARE_URL` | Public profile and project links                                              |
+| `VITE_RESUME_URL`                                                             | Link to the résumé PDF. Leave it empty to hide the résumé buttons             |
+| `VITE_SITE_URL`                                                               | The site's address, used for the share-image link                             |
+| `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`                                | Contact form mail settings. Without them the form points visitors to LinkedIn |
+| `PORT`                                                                        | Server port                                                                   |
 
 `VITE_` values are built into the page, so rebuild after changing one, and never put a secret in one. The rest are read only by the server.
 

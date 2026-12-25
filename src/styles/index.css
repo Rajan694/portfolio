@@ -6,11 +6,18 @@
 @theme {
   --spacing: 4px; /* the root font size is 17px, so spacing is counted in pixels and not in rem */
   --spacing-edge: clamp(20px, 5vw, 88px); /* the page's side gutter: px-edge, left-edge … */
+  /* the same gutter for things that lie across the whole screen: it lines them up with a Container */
+  --spacing-gutter: max(var(--spacing-edge), calc(50% - 740px + var(--spacing-edge)));
+
+  /* two columns, the same in every section, so that the second one always starts on the same line */
+  --grid-template-columns-split: minmax(0, 5fr) minmax(0, 7fr);
+  --spacing-split: 6vw;
 
   --breakpoint-*: initial;
   --breakpoint-xs: 346px;
   --breakpoint-sm: 701px;
   --breakpoint-lg: 901px; /* from here on the projects hang on one long line, see measure() in lib/scroll.js */
+  --breakpoint-xl: 1200px; /* from here on there is room for the stalk beside the text */
 
   --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -32,7 +39,8 @@
 /* what the page is doing, as classes that the scripts put on <html> or on a section */
 @custom-variant past-hero (.past-hero &);
 @custom-variant past-first (.past-first &);
-@custom-variant hanging (.is-hanging &);
+@custom-variant crossed (.is-crossed &);
+@custom-variant going-down (.going-down &);
 @custom-variant rail (&:is(.is-rail, .is-rail *));
 @custom-variant tall (@media (min-height: 521px));
 @custom-variant short (@media (max-height: 520px));

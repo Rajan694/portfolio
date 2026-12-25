@@ -9,12 +9,12 @@ const Contact = () => (
     <div className="h-[170vh] pt-[15vh] max-lg:h-[140vh]" data-sky>
       <Container className="sticky top-[15vh]">
         <Rise id="contact-title" from="68%" className="max-w-[8.2em]">
-          Let's build something useful
+          Let’s build something useful
         </Rise>
       </Container>
     </div>
     <Mist as="div" className="pt-[16vh]">
-      <Container className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-x-[7vw] gap-y-10 max-lg:grid-cols-1 max-lg:gap-10">
+      <Container className="grid grid-cols-split gap-x-split gap-y-10 max-lg:grid-cols-1 max-lg:gap-10">
         <div>
           <p className="max-w-[34em] text-[clamp(19px,1.7vw,25px)] leading-[1.4]">
             Open to full-stack and AI product roles, and to interesting side projects.

@@ -57,7 +57,7 @@ const ExtensionStudy = ({ project: p }) => (
 
 // the bar stays at the top while the study scrolls, so close is always one tap away
 const Bar = ({ kind, onClose }) => (
-  <div className="sticky -top-4 z-2 -mx-(--pad) -mt-7 mb-5.5 flex items-center justify-between gap-4 bg-[linear-gradient(rgb(var(--tint))_78%,rgb(var(--tint)/0))] px-(--pad) pt-7 pb-3.5 text-accent">
+  <div className="sticky -top-7 z-2 -mx-(--pad) -mt-7 mb-5.5 flex items-center justify-between gap-4 bg-[linear-gradient(rgb(var(--tint))_86%,rgb(var(--tint)/0))] px-(--pad) pt-7 pb-3.5 text-accent">
     <p>{kind}</p>
     <button
       className="grid size-11 cursor-pointer place-items-center rounded-full border border-[rgb(21_23_26/0.18)] bg-white/60 text-ink transition-transform duration-400 ease-soft hover:rotate-90"

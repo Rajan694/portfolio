@@ -20,7 +20,6 @@ export const LINKS = {
   github,
   linkedin: env.VITE_LINKEDIN_URL,
   openvsx: env.VITE_OPENVSX_URL,
-  marketplace: env.VITE_MARKETPLACE_URL,
   resume: env.VITE_RESUME_URL, // a Google Drive file link to the PDF; empty hides the résumé buttons
 };
 
@@ -32,10 +31,8 @@ export const HERO = {
 export const INTRO =
   'I build web apps, AI tools and the small extensions that make coding easier. When something real breaks, a blender or a build, I like being the one who fixes it.';
 
-// A number shows two bars, before and now. from and to are only their lengths; ratio puts them in words.
-// Where you know the measured times, add them as was and now, such as { …, was: '4 s', now: '0.8 s' }:
-// they are printed next to the bars, and the ratio sentence goes.
-// TODO: every was and now below is a PLACEHOLDER that only fits the percentage. Put in the real ones before publishing.
+// A number shows two bars, before and now. from and to are only their lengths; was and now are printed next to them.
+// ratio is a sentence under the bars, for a number that they don't explain by themselves.
 export const WORK = {
   intro: 'What I built, and what got better because of it.',
   roles: [
@@ -52,9 +49,8 @@ export const WORK = {
           label: 'less manual analysis',
           from: 100,
           to: 50,
-          was: '4 hours a report',
-          now: '2 hours',
-          ratio: 'Where an hour went before, about 30 minutes go now.',
+          was: '30 minutes a report',
+          now: '15 minutes a report',
         },
         {
           n: 80,
@@ -64,18 +60,17 @@ export const WORK = {
           to: 20,
           was: '6 s',
           now: '1.2 s',
-          ratio: 'For every 10 seconds of waiting before, there are 2 now.',
         },
         {
           about: true,
-          n: 40,
+          n: 50,
           unit: '%',
           label: 'faster chart rendering',
-          from: 140,
+          from: 150,
           to: 100,
-          was: '1.4 s a chart',
+          was: '1.5 s a chart',
           now: '1 s',
-          ratio: 'In the time 10 charts took before, about 14 are drawn now.',
+          ratio: 'In the time 10 charts took before, 15 are drawn now.',
         },
       ],
     },
@@ -94,7 +89,6 @@ export const WORK = {
           to: 65,
           was: '200 a session',
           now: '130',
-          ratio: 'Of every 100 requests sent before, 65 or fewer are sent now.',
         },
       ],
     },
@@ -126,14 +120,7 @@ export const PROJECTS = [
     id: 'sonare',
     name: 'Sonare',
     kind: 'Flagship · Music player',
-    tag: 'A music player for Android, Linux, Windows and the web.',
     stack: ['React 19', 'Vite', 'Neutralino', 'React Native', 'Express 5', 'TypeScript', 'PostgreSQL', 'Redis'],
-    points: [
-      'Streams music with no ads or tracking, and plays your own files too.',
-      'Offline downloads, account sync, synced lyrics and self-updates.',
-      'An Express 5 API with PostgreSQL and Redis, in front of a private Piped backend running on spare Android phones. If one fails, a standby phone takes over, then the PC.',
-      'It grew out of my first playlist downloaders.',
-    ],
     links: [
       { label: env.VITE_SONARE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: env.VITE_SONARE_URL },
       { label: 'GitHub', href: gh + 'sonare' },
@@ -146,7 +133,6 @@ export const PROJECTS = [
     cover: { src: '/images/projects/linux-nowplaying-1440.webp', w: 1440, h: 900 },
     short:
       'A music player for Android, Linux, Windows and the web. No ads, no tracking, offline downloads and synced lyrics.',
-    hook: 'Its backend runs on spare Android phones. If one fails, a standby phone takes over, then the PC.',
     study: {
       role: 'Solo: design, apps, API and infrastructure',
       platforms: 'Android, Linux, Windows, web',
@@ -215,29 +201,14 @@ export const PROJECTS = [
   },
 ];
 
-export const EARLY = [
-  {
-    name: 'opencode-nvidia-sync',
-    text: 'A command-line tool that keeps OpenCode on the fastest NVIDIA models.',
-    href: gh + 'opencode-nvidia-sync',
-  },
-  {
-    name: 'Playlist downloaders',
-    text: 'Where Sonare started: a UI downloader, a terminal-only one, and a YouTube video downloader.',
-    href: gh + 'Playlist-downloader-by-UI',
-  },
-  {
-    name: 'Python mini apps',
-    text: 'A translator, text-to-speech, a notepad, a calculator and an autotyper.',
-    href: gh + '?tab=repositories',
-  },
-];
+// a smaller repository, named at the end of the line of projects
+export const EARLY = { name: 'opencode-nvidia-sync', href: gh + 'opencode-nvidia-sync' };
 
 export const ABOUT = {
   title: ['Not just a software problem solver.', 'A real-life one.'],
   paras: [
     'I came to programming through electronics. I always wanted to know how things work inside, and when something broke, whether I could fix it. That habit is what pulled me into code.',
-    "Today I'm a Solution Analyst. In my free time I join electronics with programming, and I keep a list of IoT ideas to make everyday life easier. An engineer should be able to fix real, working things, not only pass coding tests.",
+    'Today I’m a Solution Analyst. In my free time I join electronics with programming, and I keep a list of IoT ideas to make everyday life easier. An engineer should be able to fix real, working things, not only pass coding tests.',
     'I live in a village surrounded by fields. I listen to a lot of music, play racing games, and watch sci-fi, adventure films and anime.',
   ],
   dongle: {

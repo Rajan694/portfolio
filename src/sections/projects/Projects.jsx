@@ -31,11 +31,11 @@ const Projects = () => {
               className="grid content-end justify-items-start gap-5 text-[20px] leading-[1.4] rail:relative rail:h-full rail:w-[52vw] rail:flex-none rail:pr-[12vw] rail:pb-[7vh] rail:pl-[5vw]"
               data-panel
             >
-              <Rope />
+              <Rope pole />
               <p>
                 There is more on GitHub, like{' '}
-                <TextLink href={EARLY[0].href} away>
-                  {EARLY[0].name}
+                <TextLink href={EARLY.href} away>
+                  {EARLY.name}
                 </TextLink>{' '}
                 and the playlist downloaders where Sonare started.
               </p>

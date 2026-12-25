@@ -51,7 +51,7 @@ const Dongle = ({ dongle: d }) => (
       data-dongle-stage
     >
       <img
-        className="absolute top-[46%] left-1/2 w-[min(620px,84vw)] -translate-1/2 rounded-[14px] gl:opacity-0 no-gl:landscape:right-edge no-gl:landscape:left-auto no-gl:landscape:w-[min(620px,52vw)] no-gl:landscape:translate-x-0"
+        className="absolute top-[46%] left-1/2 w-[min(620px,84vw)] -translate-1/2 rounded-[14px] gl:opacity-0 no-gl:landscape:right-gutter no-gl:landscape:left-auto no-gl:landscape:w-[min(620px,52vw)] no-gl:landscape:translate-x-0"
         src={d.img}
         alt="Illustration of the homemade Bluetooth audio dongle with a 3.5 mm jack"
         width="900"
@@ -67,7 +67,7 @@ const Dongle = ({ dongle: d }) => (
       </ul>
       {/* on a phone on its side, the words go under the raised end */}
       <div
-        className="pointer-events-none absolute inset-x-edge bottom-[7vh] grid max-w-[27em] gap-2 short:landscape:right-5 short:landscape:bottom-[4vh] short:landscape:left-[59vw] short:landscape:gap-[5px]"
+        className="pointer-events-none absolute inset-x-gutter bottom-[7vh] grid max-w-[27em] gap-2 short:landscape:right-5 short:landscape:bottom-[4vh] short:landscape:left-[59vw] short:landscape:gap-[5px]"
         data-dongle-text
       >
         <h3 className="text-[clamp(28px,3vw,46px)] leading-[1.02] font-bold tracking-[-0.02em] text-balance text-ink short:landscape:text-[22px]">

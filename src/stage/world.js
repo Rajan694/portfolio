@@ -215,6 +215,13 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
   };
 
   let dirty = true;
+  // a new size empties the canvas, so it waits for the start of the next frame, which draws right after it
+  let unfit = false;
+  const fit = () => {
+    if (!unfit) return;
+    unfit = false;
+    resize();
+  };
   let t = 0;
   let live = false;
   let trav = 0;
@@ -262,6 +269,7 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
   window.addEventListener('pointerdown', burst, { passive: true });
 
   const frame = (_, ms) => {
+    fit();
     const dt = clamp(ms / 1000, 0.001, 0.05);
     const y = window.scrollY;
     const still = calm();
@@ -422,7 +430,7 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
         if (cost.n === 50) {
           if (cost.slow > 24 && level < LEVELS.length - 1) {
             level++;
-            resize();
+            unfit = true;
             cost.hold = 40;
           }
           cost.slow = cost.n = 0;
@@ -434,12 +442,13 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
   let stopped = false;
   let building;
   const buildTitle = () => {
+    fit(); // no frame has run yet if the tab is hidden
     title?.build();
     dirty = true;
   };
   const watch = new ResizeObserver(() => {
     if (stopped) return;
-    resize();
+    unfit = true;
     clearTimeout(building);
     building = setTimeout(buildTitle, 120);
   });
@@ -532,7 +541,7 @@ export const startWorld = (canvas, { phone, onReady, onFail }) => {
       },
       set level(v) {
         level = v;
-        resize();
+        unfit = true;
       },
     };
   store.wind = wind;

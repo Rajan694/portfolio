@@ -9,7 +9,6 @@ const DEFAULTS = {
   VITE_GITHUB_URL: 'https://github.com/Rajan694',
   VITE_LINKEDIN_URL: 'https://www.linkedin.com/in/rajan694',
   VITE_OPENVSX_URL: 'https://open-vsx.org/namespace/rajan694',
-  VITE_MARKETPLACE_URL: 'https://marketplace.visualstudio.com/publishers/rajan694',
   VITE_SONARE_URL: 'https://sonare.vip',
   VITE_RESUME_URL: '',
   VITE_SITE_URL: '',

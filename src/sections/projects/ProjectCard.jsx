@@ -14,7 +14,7 @@ const ProjectCard = ({ project: p, onOpen }) => {
       )}
       data-hang
     >
-      <Rope />
+      <Rope pole />
       <button
         type="button"
         className={cn(
