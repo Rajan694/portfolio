@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// its own port, so it can run next to the built site from npm start
+// its own port, so it can run next to the built site (node server/index.js)
 const API_PORT = process.env.API_PORT || '8788';
 const node = (args, options) => spawn(process.execPath, args, { cwd: root, ...options });
 

@@ -53,7 +53,7 @@ void main(){
   gl_FragColor = vec4(col, a);
 }`;
 
-export function createCloths(scene, wind, els, { renderer, maxAniso = 4 } = {}) {
+export const createCloths = (scene, wind, els, { renderer, maxAniso = 4 } = {}) => {
   const size = new Vector2(1, 1);
   const light = { value: { x: 1, y: 1, z: 1 } };
   const items = els.map((el, i) => {
@@ -99,4 +99,4 @@ export function createCloths(scene, wind, els, { renderer, maxAniso = 4 } = {}) 
       }
     },
   };
-}
+};

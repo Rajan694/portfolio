@@ -10,7 +10,7 @@ export const EYE = 1.6; // metres above the ground
 export const PHONE_X = [0.27, 0.46]; // the slice of the painting's width kept in the phone copies
 export const KEPT = 0.75; // the share of its height kept: the 3D ground covers everything below
 
-export function createLens(phone) {
+export const createLens = (phone) => {
   const camera = new PerspectiveCamera();
   camera.matrixAutoUpdate = false;
   const proj = new Matrix4();
@@ -63,4 +63,4 @@ export function createLens(phone) {
     },
   };
   return lens;
-}
+};

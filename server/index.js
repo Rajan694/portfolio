@@ -22,14 +22,14 @@ app.use((req, res, next) => {
 
 // a small in-memory rate limit: 5 messages per IP per 10 minutes
 const hits = new Map();
-function limited(ip) {
+const limited = (ip) => {
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
   list.push(now);
   hits.set(ip, list);
   if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > 10 * 60 * 1000) hits.delete(k);
   return list.length > 5;
-}
+};
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 

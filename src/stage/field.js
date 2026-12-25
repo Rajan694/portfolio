@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { GUST, NOISE, TURN } from './glsl';
 import { F, HORIZON, KEPT, PHONE_X, RATIO } from './lens';
-import { SEASONS, plate } from '../seasons';
+import { plate, SEASONS } from '@/content';
 import { picture } from './picture';
 
 const NEAR = 1.0;
@@ -19,7 +19,7 @@ export const ROW = [0.27, 0.23]; // planting distance across and along
 const rgb = (c) => new Vector3(c[0] / 255, c[1] / 255, c[2] / 255);
 
 /* One plant: curved leaves, then two stems that carry the grain. */
-function plantGeometry(phone, far) {
+const plantGeometry = (phone, far) => {
   const at = []; // t along, side, angle, lean
   const form = []; // length, droop, kind (0 leaf, 1 stem, 2 grain), phase
   const index = [];
@@ -68,9 +68,9 @@ function plantGeometry(phone, far) {
     }
   }
   return { at: new Float32Array(at), form: new Float32Array(form), index };
-}
+};
 
-function mulberry(a) {
+export const mulberry = (a) => {
   return () => {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
@@ -78,7 +78,7 @@ function mulberry(a) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
+};
 
 const PLATE = /* glsl */ `
 uniform sampler2D uA;
@@ -333,7 +333,7 @@ void main(){
 }
 `;
 
-export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso = 4 }) {
+export const createField = ({ renderer, lens, wind, phone, dense = 1, maxAniso = 4 }) => {
   const scene = new Scene();
   const blank = new Texture();
   const shared = {
@@ -428,7 +428,7 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
     ));
 
   let pair = '';
-  function setSeason(s) {
+  const setSeason = (s) => {
     const i = Math.min(SEASONS.length - 2, Math.floor(s));
     const a = textures[i]?.ready;
     const b = textures[i + 1]?.ready || a;
@@ -449,7 +449,7 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
       rice['uEar' + k].value.copy(rgb(S.ear));
     }
     mirror.visible = A.water > 0.5;
-  }
+  };
 
   return {
     scene,
@@ -475,6 +475,4 @@ export function createField({ renderer, lens, wind, phone, dense = 1, maxAniso =
       shared.uCentre.value.y = lens.look;
     },
   };
-}
-
-export { mulberry };
+};

@@ -17,7 +17,7 @@ const KINDS = [
   { shape: 3, colors: [[248, 214, 130], [234, 190, 98], [255, 232, 170]], size: [12, 24], fall: 0.03, share: 1 },
 ];
 
-export function createMotes(scene, wind, { phone }) {
+export const createMotes = (scene, wind, { phone }) => {
   const N = phone ? 46 : 130;
   const pos = new Float32Array(N * 4); // x, y, size, turn
   const look = new Float32Array(N * 4); // r, g, b, alpha
@@ -80,7 +80,7 @@ export function createMotes(scene, wind, { phone }) {
   mesh.renderOrder = 5;
   scene.add(mesh);
 
-  function dress(p, season) {
+  const dress = (p, season) => {
     const K = KINDS[season];
     const c = K.colors[(Math.random() * K.colors.length) | 0];
     p.shape = K.shape;
@@ -96,7 +96,7 @@ export function createMotes(scene, wind, { phone }) {
     p.life = 0;
     p.alive = true;
     p.vx = p.vy = 0;
-  }
+  };
 
   let W = 1;
   let H = 1;
@@ -165,10 +165,10 @@ export function createMotes(scene, wind, { phone }) {
       aPos.needsUpdate = aLook.needsUpdate = aKind.needsUpdate = true;
     },
   };
-}
+};
 
 /* Rain: thin streaks computed on the graphics card, slanted by the wind. */
-export function createRain(scene, wind, { phone }) {
+export const createRain = (scene, wind, { phone }) => {
   const N = phone ? 260 : 620;
   const geo = new InstancedBufferGeometry();
   geo.setAttribute('position', new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
@@ -220,10 +220,10 @@ export function createRain(scene, wind, { phone }) {
       uniforms.uSlant.value = slant;
     },
   };
-}
+};
 
 /* Lines of moving air. Each one is a point carried by the wind that remembers where it has been. */
-export function createRibbons(scene, wind, { phone }) {
+export const createRibbons = (scene, wind, { phone }) => {
   const R = phone ? 4 : 9; // the last one follows the cursor
   const P = 56;
   const verts = new Float32Array(R * P * 2 * 3);
@@ -343,10 +343,10 @@ export function createRibbons(scene, wind, { phone }) {
       aV.needsUpdate = aI.needsUpdate = true;
     },
   };
-}
+};
 
 /* Birds far off in the sky and butterflies over the grain: the same two flapping wings at two sizes. */
-export function createFlyers(scene, lens, { phone }) {
+export const createFlyers = (scene, lens, { phone }) => {
   const birds = phone ? 7 : 13;
   const flies = phone ? 3 : 6;
   const N = birds + flies;
@@ -467,5 +467,5 @@ export function createFlyers(scene, lens, { phone }) {
       iPos.needsUpdate = iFly.needsUpdate = true;
     },
   };
-}
+};
 const F2 = 1.207 * 2;

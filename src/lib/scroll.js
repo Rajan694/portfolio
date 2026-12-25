@@ -17,7 +17,7 @@ export const layout = { vh: 1, max: 1, bands: [], turns: [], sky: null, rail: nu
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t) => ((t = clamp01(t)), t * t * (3 - 2 * t));
 
-export function measure() {
+export const measure = () => {
   const vh = window.innerHeight;
   const y0 = window.scrollY;
   const box = (el) => {
@@ -70,34 +70,34 @@ export function measure() {
     walk[i] = walk[i - 1] + ((OPEN + (READING - OPEN) * smooth(cover * 1.15)) * STEP) / vh;
   }
   layout.walk = walk;
-}
+};
 
-export function walkAt(y) {
+export const walkAt = (y) => {
   const t = Math.max(0, y) / STEP;
   const i = Math.min(layout.walk.length - 2, Math.floor(t));
   return layout.walk[i] + (layout.walk[i + 1] - layout.walk[i]) * Math.min(1, t - i);
-}
+};
 
 // 1 in the middle of an open stretch: the camera ducks into the crop there
-export function dipAt(y) {
+export const dipAt = (y) => {
   let d = 0;
   for (const t of layout.turns) d = Math.max(d, 1 - Math.min(1, Math.abs(y - t.at) / (t.half * 1.25)));
   return smooth(d);
-}
+};
 
 // 1 when the golden sky at the end is in view
-export function skyAt(y) {
+export const skyAt = (y) => {
   if (!layout.sky) return 0;
   const { top, bottom } = layout.sky;
   return smooth((y + layout.vh * 0.75 - top) / (layout.vh * 0.6)) * smooth((bottom - y - layout.vh * 0.1) / (layout.vh * 0.5));
-}
+};
 
-export function railAt(y) {
+export const railAt = (y) => {
   const r = layout.rail;
   return r && r.over ? clamp01((y - r.top) / r.over) : 0;
-}
+};
 
-function onScroll() {
+const onScroll = () => {
   const y = window.scrollY;
   store.progress = clamp01(y / layout.max);
   let s = 0;
@@ -111,9 +111,9 @@ function onScroll() {
   root.toggle('past-first', y > layout.vh * 1.1);
   root.toggle('is-hanging', !!r && y > r.top - layout.vh * 0.6 && y < r.bottom - layout.vh * 0.6);
   if (r) r.track.style.transform = `translate3d(${(-railAt(y) * layout.rail.over).toFixed(2)}px,0,0)`;
-}
+};
 
-export function startScroll() {
+export const startScroll = () => {
   measure();
   if (!store.reduced) {
     lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
@@ -139,9 +139,9 @@ export function startScroll() {
   store.season = store.seasonTarget;
   setupScenes();
   keepFocusInView();
-}
+};
 
-function setupScenes() {
+const setupScenes = () => {
   // big numbers count up once, on the way in
   gsap.utils.toArray('[data-count]').forEach((el) => {
     if (store.reduced) return;
@@ -190,24 +190,24 @@ function setupScenes() {
       row.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`;
     });
   });
-}
+};
 
 // tabbing to a project further along the line scrolls the page to it
-function keepFocusInView() {
+const keepFocusInView = () => {
   document.querySelector('[data-track]')?.addEventListener('focusin', (e) => {
     const r = layout.rail;
     if (!r || e.target.tabIndex < 0 || !e.target.matches(':focus-visible')) return;
     const item = e.target.closest('[data-hang], [data-panel]');
     if (item) window.scrollTo(0, r.top + Math.min(r.over, Math.max(0, item.offsetLeft - window.innerWidth * 0.2)));
   });
-}
+};
 
-export function lockScroll(on) {
+export const lockScroll = (on) => {
   if (!lenis) return;
   on ? lenis.stop() : lenis.start();
-}
+};
 
-export function scrollToEl(target, offset = 0) {
+export const scrollToEl = (target, offset = 0) => {
   const el = typeof target === 'string' ? document.querySelector(target) : target;
   if (!el) return;
   if (lenis) {
@@ -215,6 +215,6 @@ export function scrollToEl(target, offset = 0) {
     const screens = Math.abs(el.getBoundingClientRect().top + offset) / window.innerHeight;
     lenis.scrollTo(el, { offset, duration: Math.min(4.5, 1 + 0.65 * Math.sqrt(screens)), easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2 });
   } else el.scrollIntoView({ behavior: 'auto' });
-}
+};
 
 export { gsap, ScrollTrigger };

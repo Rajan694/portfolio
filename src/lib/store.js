@@ -20,17 +20,17 @@ export const listen = (fn) => {
 };
 
 // the sound engine loads on the first press, so nobody pays for it unasked
-export function toggleSound() {
+export const toggleSound = () => {
   store.sound = !store.sound;
   emit('sound', store.sound);
   import('./sound').then(({ setSound }) => setSound(store.sound));
-}
+};
 
-export function setStill(v) {
+export const setStill = (v) => {
   store.still = v;
   localStorage.setItem('still', v ? '1' : '0');
   emit('still', v);
-}
+};
 
 // moving things stop when either is true
 export const calm = () => store.reduced || store.still;

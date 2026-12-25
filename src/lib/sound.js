@@ -25,14 +25,14 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /* ---------- sounds, each drawn once into a short buffer ---------- */
 
-function draw(seconds, sample) {
+const draw = (seconds, sample) => {
   const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = sample(i / ctx.sampleRate);
   return buf;
-}
+};
 
-function noise(seconds) {
+const noise = (seconds) => {
   let b0 = 0;
   let b1 = 0;
   let b2 = 0;
@@ -48,10 +48,10 @@ function noise(seconds) {
   const n = Math.floor(ctx.sampleRate * 0.4);
   for (let i = 0; i < n; i++) d[i] = d[i] * (i / n) + d[d.length - n + i] * (1 - i / n);
   return buf;
-}
+};
 
 // whistled notes, [start, length, from Hz, to Hz]: birds and doves
-function whistle(notes, breath = 0) {
+const whistle = (notes, breath = 0) => {
   const last = notes.at(-1);
   let phase = 0;
   return draw(last[0] + last[1], (t) => {
@@ -61,7 +61,7 @@ function whistle(notes, breath = 0) {
     phase += (TAU * (note[2] + (note[3] - note[2]) * u)) / ctx.sampleRate;
     return Math.sin(Math.PI * u) ** 1.5 * (Math.sin(phase) + 0.18 * Math.sin(phase * 2) + breath * (Math.random() - 0.5));
   });
-}
+};
 
 // a cricket's chirp: a few quick strokes of the wings on one high note
 const chirp = (hz, strokes) =>
@@ -78,7 +78,7 @@ const frog = () =>
     return Math.sin((Math.PI * t) / 0.42) * Math.exp(-u * 4) * (Math.sin(TAU * 640 * t) + 0.6 * Math.sin(TAU * 1310 * t));
   });
 
-function thunder() {
+const thunder = () => {
   let a = 0;
   let b = 0;
   return draw(7, (t) => {
@@ -87,9 +87,9 @@ function thunder() {
     const roll = 0.6 + 0.4 * Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1);
     return b * 14 * roll * Math.min(1, t * 2.5) * Math.exp(-t * 0.62) * Math.min(1, (7 - t) * 2);
   });
-}
+};
 
-function bee() {
+const bee = () => {
   let phase = 0;
   return draw(3.6, (t) => {
     phase += (TAU * (205 + 14 * Math.sin(t * 3.1) + 5 * Math.sin(t * 17))) / ctx.sampleRate;
@@ -97,7 +97,7 @@ function bee() {
     for (let k = 1; k < 8; k++) v += Math.sin(phase * k) / k ** 0.8;
     return v * 0.4 * Math.sin((Math.PI * t) / 3.6) ** 2;
   });
-}
+};
 
 // paper shaking on the kite's tail
 const flutter = () =>
@@ -106,7 +106,7 @@ const flutter = () =>
 /* ---------- the scenes ---------- */
 
 // scene, sounds to choose from, loudness, seconds between two, and where it sits: a place from -1 to 1, or anywhere
-function cast() {
+const cast = () => {
   const crickets = [chirp(4350, 4), chirp(4780, 3), chirp(3960, 5), chirp(5200, 3)];
   const songs = [
     whistle([[0, 0.11, 3300, 2500], [0.16, 0.11, 3500, 2600], [0.32, 0.2, 2700, 3900]]),
@@ -137,9 +137,9 @@ function cast() {
     { scene: 4, sounds: [crickets[3]], gain: 0.13, gap: [0.4, 0.95], bend: 0.02, pan: -0.9 },
     { scene: 4, sounds: [flutter()], gain: 0.13, gap: [2.5, 6], bend: 0.2 },
   ];
-}
+};
 
-function build() {
+const build = () => {
   ctx = new AudioContext();
   const out = ctx.createGain();
   out.gain.value = 0;
@@ -168,9 +168,9 @@ function build() {
   });
   nodes = { out, scenes, wind: layer('bandpass', 340, 0.7), leaves: layer('highpass', 2600, 0.3), rain: layer('highpass', 1300, 0.2) };
   voices = cast();
-}
+};
 
-function play(v, at) {
+const play = (v, at) => {
   const src = ctx.createBufferSource();
   src.buffer = pick(v.sounds);
   src.playbackRate.value = 1 + rand(-v.bend, v.bend);
@@ -185,9 +185,9 @@ function play(v, at) {
   }
   src.connect(g).connect(p).connect(nodes.scenes[v.scene]);
   src.start(at);
-}
+};
 
-function follow() {
+const follow = () => {
   const t = ctx.currentTime;
   const gust = Math.min(1, (store.wind?.energy || 0) * 0.5 + Math.abs(store.speed || 0) * 0.012);
   const slow = 0.5 + 0.5 * Math.sin(t * 0.37) * Math.sin(t * 0.21 + 1);
@@ -214,9 +214,9 @@ function follow() {
       v.next += rand(...v.gap);
     }
   }
-}
+};
 
-export function setSound(on) {
+export const setSound = (on) => {
   if (!ctx) build();
   clearInterval(timer);
   clearTimeout(sleep);
@@ -226,7 +226,7 @@ export function setSound(on) {
     follow();
     timer = setInterval(follow, 160);
   } else sleep = setTimeout(() => ctx.suspend(), 2500);
-}
+};
 
 // only while developing: a live update would leave the old sound playing with no button to stop it, so start afresh
 if (import.meta.hot) import.meta.hot.accept(() => location.reload());

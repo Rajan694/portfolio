@@ -5,7 +5,7 @@ const D = 7; // metres from the camera
 const TAIL = 26;
 const LINE = 18;
 
-function strip(n, frag, uniforms) {
+const strip = (n, frag, uniforms) => {
   const geo = new BufferGeometry();
   const pos = new BufferAttribute(new Float32Array(n * 2 * 3), 3).setUsage(DynamicDrawUsage);
   const uv = new Float32Array(n * 2 * 2);
@@ -35,9 +35,9 @@ function strip(n, frag, uniforms) {
     pos.array.set([x - nx * w, y - ny * w, -D, x + nx * w, y + ny * w, -D], i * 6);
   };
   return { mesh, put, done: () => (pos.needsUpdate = true) };
-}
+};
 
-export function createKite(scene, lens, wind) {
+export const createKite = (scene, lens, wind) => {
   const uniforms = { uShow: { value: 0 }, uTime: { value: 0 }, uBend: { value: 0 } };
   const body = new Mesh(
     new PlaneGeometry(1, 1.2, 8, 8),
@@ -179,4 +179,4 @@ export function createKite(scene, lens, wind) {
       line.done();
     },
   };
-}
+};

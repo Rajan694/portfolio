@@ -1,60 +1,19 @@
-import { useEffect } from 'react';
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { loadScroll } from './nav';
-import { store } from './store';
-import { Backdrop } from './ui/Backdrop';
-import { Nav, Stalk } from './ui/Shell';
-import { About, Contact, Hero, Intro, Projects, Work } from './ui/Sections';
+import { Backdrop, Nav, Stalk } from '@/components/layout';
+import { usePageMotion, usePointerWind } from '@/hooks';
+import { About, Contact, Hero, Intro, Projects, Work } from '@/sections';
 
 // Motion's animation engine arrives after first paint
-const motionFeatures = () => import('./motion-features').then((r) => r.default);
+const motionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default);
 
-export default function App() {
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    store.reduced = mq.matches;
-    const onMq = () => (store.reduced = mq.matches);
-    mq.addEventListener?.('change', onMq);
-    document.documentElement.classList.add('js');
-    let alive = true;
-    let stopCursor;
-    loadScroll().then(({ startScroll }) => {
-      if (!alive) return;
-      startScroll();
-      if (!store.reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) import('./cursor').then(({ startCursor }) => alive && (stopCursor = startCursor()));
-    });
-
-    // the cursor (or a finger) is the wind over the field
-    const p = store.pointer;
-    const move = (e) => {
-      if (p.active) {
-        p.vx = e.clientX - p.x;
-        p.vy = e.clientY - p.y;
-      }
-      p.x = e.clientX;
-      p.y = e.clientY;
-      p.active = true;
-    };
-    const leave = () => (p.active = false);
-    window.addEventListener('pointermove', move, { passive: true });
-    window.addEventListener('pointerdown', move, { passive: true });
-    document.documentElement.addEventListener('pointerleave', leave);
-    window.addEventListener('blur', leave);
-    return () => {
-      alive = false;
-      stopCursor?.();
-      mq.removeEventListener?.('change', onMq);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', move);
-      document.documentElement.removeEventListener('pointerleave', leave);
-      window.removeEventListener('blur', leave);
-    };
-  }, []);
+const App = () => {
+  usePageMotion();
+  usePointerWind();
 
   return (
     <LazyMotion features={motionFeatures} strict>
       <MotionConfig reducedMotion="user">
-        <a className="skip" href="#work">
+        <a className="fixed -top-[60px] left-4 z-60 rounded-full bg-ink px-4 py-2.5 text-white underline focus:top-4" href="#work">
           Skip to content
         </a>
         <Backdrop />
@@ -71,4 +30,6 @@ export default function App() {
       </MotionConfig>
     </LazyMotion>
   );
-}
+};
+
+export default App;

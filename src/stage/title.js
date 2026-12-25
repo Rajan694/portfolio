@@ -32,10 +32,10 @@ void main(){
   gl_FragColor = vec4(c, a);
 }`;
 
-export function createTitle(scene, lens, wind, h1, { look, dpr }) {
+export const createTitle = (scene, lens, wind, h1, { look, dpr }) => {
   let lines = [];
 
-  function clear() {
+  const clear = () => {
     for (const l of lines) {
       scene.remove(l.mesh);
       l.mesh.geometry.dispose();
@@ -43,9 +43,9 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
       l.tex.dispose();
     }
     lines = [];
-  }
+  };
 
-  function build() {
+  const build = () => {
     clear();
     if (!h1) return;
     const { W, H, aspect, view } = lens;
@@ -120,7 +120,7 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
     }
     lines.sort((a, b) => b.dist - a.dist);
     lines.forEach((l, i) => (l.mesh.renderOrder = 2 + i * 0.1));
-  }
+  };
 
   return {
     build,
@@ -144,4 +144,4 @@ export function createTitle(scene, lens, wind, h1, { look, dpr }) {
       return front;
     },
   };
-}
+};

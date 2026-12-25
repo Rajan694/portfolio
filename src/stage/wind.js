@@ -9,7 +9,7 @@ const N = GX * GY;
 const at = (x, y) => x + y * GX;
 const half = DataUtils.toHalfFloat;
 
-export function createWind() {
+export const createWind = () => {
   let u = new Float32Array(N); // velocity in screen heights per second, x to the right
   let v = new Float32Array(N); // y up
   let u0 = new Float32Array(N);
@@ -24,7 +24,7 @@ export function createWind() {
   let aspect = 1.6;
   let energy = 0; // how stirred up the air is, used for sound and for ribbons
 
-  function sampleField(f, x, y) {
+  const sampleField = (f, x, y) => {
     x = x < 0 ? 0 : x > GX - 1.001 ? GX - 1.001 : x;
     y = y < 0 ? 0 : y > GY - 1.001 ? GY - 1.001 : y;
     const i = x | 0;
@@ -33,10 +33,10 @@ export function createWind() {
     const b = y - j;
     const k = at(i, j);
     return (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + GX] * (1 - a) + f[k + GX + 1] * a) * b;
-  }
+  };
 
   // push the air at a point. sx, sy in 0..1 (y up); dx, dy in screen heights per second
-  function splat(sx, sy, dx, dy, radius = 0.09, burst = 0) {
+  const splat = (sx, sy, dx, dy, radius = 0.09, burst = 0) => {
     const cx = sx * (GX - 1);
     const cy = sy * (GY - 1);
     const rx = (radius / aspect) * GX;
@@ -54,9 +54,9 @@ export function createWind() {
         u[k] += (dx + ax * burst) * g;
         v[k] += (dy + ay * burst) * g;
       }
-  }
+  };
 
-  function advect(out, f, dt) {
+  const advect = (out, f, dt) => {
     const sx = (dt / aspect) * GX;
     const sy = dt * GY;
     for (let y = 1; y < GY - 1; y++)
@@ -64,9 +64,9 @@ export function createWind() {
         const k = at(x, y);
         out[k] = sampleField(f, x - u[k] * sx, y - v[k] * sy);
       }
-  }
+  };
 
-  function project() {
+  const project = () => {
     for (let y = 1; y < GY - 1; y++)
       for (let x = 1; x < GX - 1; x++) {
         const k = at(x, y);
@@ -85,9 +85,9 @@ export function createWind() {
         u[k] -= 0.5 * (p[k + 1] - p[k - 1]);
         v[k] -= 0.5 * (p[k + GX] - p[k - GX]);
       }
-  }
+  };
 
-  function step(dt) {
+  const step = (dt) => {
     advect(u0, u, dt);
     advect(v0, v, dt);
     [u, u0] = [u0, u];
@@ -106,7 +106,7 @@ export function createWind() {
     }
     energy += (Math.sqrt(e / N) - energy) * 0.1;
     texture.needsUpdate = true;
-  }
+  };
 
   const out = [0, 0];
   return {
@@ -130,4 +130,4 @@ export function createWind() {
       step(0.016);
     },
   };
-}
+};

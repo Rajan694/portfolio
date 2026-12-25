@@ -11,7 +11,7 @@ const mixRow = (rows, s) => {
   return rows[i].map((v, k) => (v + (rows[i + 1][k] - v) * (s - i)) / 255);
 };
 
-export function createBranch(scene, lens, wind, { phone, z = 2.1, row = 0.02, side = 1, seed = 3 }) {
+export const createBranch = (scene, lens, wind, { phone, z = 2.1, row = 0.02, side = 1, seed = 3 }) => {
   const rnd = mulberry(seed);
   const at = []; // x, y, z, flex
   const leaf = []; // angle, length, width, shade
@@ -122,4 +122,4 @@ export function createBranch(scene, lens, wind, { phone, z = 2.1, row = 0.02, si
       uniforms.uLight.value.fromArray(mixRow(LIGHT, season));
     },
   };
-}
+};

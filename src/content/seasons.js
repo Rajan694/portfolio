@@ -41,11 +41,11 @@ export const plate = (i, phone) => `/images/plates/${SEASONS[i].id}${phone ? '-m
 // 'opening' is the flooded field before the rice comes up, exactly as the live scene starts.
 export const still = (id, phone) => `/images/field/${id}${phone ? '-m' : ''}.webp`;
 
-export function blend(key, s) {
+export const blend = (key, s) => {
   const i = Math.max(0, Math.min(SEASONS.length - 1, Math.floor(s)));
   const j = Math.min(SEASONS.length - 1, i + 1);
   const t = s - i;
   const a = SEASONS[i][key];
   const b = SEASONS[j][key];
   return a.map((v, k) => Math.round(v + (b[k] - v) * t));
-}
+};

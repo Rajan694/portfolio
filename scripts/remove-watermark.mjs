@@ -30,7 +30,7 @@ const images = jobs.map(({ file }) => {
 
 // The sparkle: a four-pointed star |dx/r|^p + |dy/r|^p <= 1, whose edge fades out over `soft` pixels
 // (sampled 4x4 per pixel).
-function alphaAt(x, y, { cx, cy, r, p, a, soft }) {
+const alphaAt = (x, y, { cx, cy, r, p, a, soft }) => {
   let sum = 0;
   for (let j = 0; j < 4; j++)
     for (let i = 0; i < 4; i++) {
@@ -40,7 +40,7 @@ function alphaAt(x, y, { cx, cy, r, p, a, soft }) {
       sum += Math.min(1, Math.max(0, 0.5 - ((scale - 1) * r) / soft));
     }
   return (a * sum) / 16;
-}
+};
 
 // Starting guess, measured by eye on the 1344x756 paintings, scaled to the actual size.
 const k = W / 1344;
@@ -63,7 +63,7 @@ for (const img of images)
 
 // Fit: D = b0 + b1*x + b2*y + log(1 - alpha(x, y)). For a given sparkle the plane comes from least squares;
 // the cost is what is left over.
-function cost(model) {
+const cost = (model) => {
   const n = bw * bh;
   const r = new Float64Array(n);
   const X = [];
@@ -83,7 +83,7 @@ function cost(model) {
   let sse = 0;
   for (let i = 0; i < n; i++) { const e = r[i] - (coef[0] + coef[1] * X[i][1] + coef[2] * X[i][2]); sse += e * e; }
   return sse;
-}
+};
 
 // Coordinate descent: nudge one value at a time, keep what lowers the cost, then take smaller steps.
 const limits = { cx: [0, W], cy: [0, H], r: [10 * k, 45 * k], p: [0.3, 1.5], a: [0.02, 0.9], soft: [0.2, 8] };

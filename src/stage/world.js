@@ -3,9 +3,9 @@
 import {
   LinearFilter, Mesh, NeutralToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
-import { dipAt, gsap, layout, railAt, skyAt, walkAt } from '../scroll';
-import { calm, store } from '../store';
-import { SEASONS, blend } from '../seasons';
+import { dipAt, gsap, layout, railAt, skyAt, walkAt } from '@/lib/scroll';
+import { blend, SEASONS } from '@/content';
+import { calm, store } from '@/lib';
 import { createFlyers, createMotes, createRain, createRibbons } from './air';
 import { createBranch } from './branch';
 import { createCloths } from './cloth';
@@ -73,7 +73,7 @@ void main(){
 // how thick the mist is over the section about work, where the field shows through
 const THIN = 0.66;
 
-export function startWorld(canvas, { phone, onReady, onFail }) {
+export const startWorld = (canvas, { phone, onReady, onFail }) => {
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -132,7 +132,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
   let title = null;
   let dpr = 1;
 
-  function resize() {
+  const resize = () => {
     W = canvas.clientWidth || window.innerWidth;
     H = canvas.clientHeight || window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, LEVELS[level][0]);
@@ -157,7 +157,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     ribbons.resize(W, H);
     mixU.uAspect.value = W / H;
     dirty = true;
-  }
+  };
 
   let dirty = true;
   let t = 0;
@@ -174,7 +174,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
   let popped = false;
   const cost = { slow: 0, n: 0, hold: 90 };
 
-  function pushAir(dt) {
+  const pushAir = (dt) => {
     const p = store.pointer;
     if (p.active && seen.on) {
       const dx = (p.x - seen.x) / H / dt;
@@ -193,14 +193,14 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     seen.x = p.x;
     seen.y = p.y;
     seen.on = p.active;
-  }
+  };
   const burst = (e) => {
     if (calm() || e.button) return;
     wind.splat(e.clientX / W, 1 - e.clientY / H, 0, 0, 0.16, 3.2);
   };
   window.addEventListener('pointerdown', burst, { passive: true });
 
-  function frame(_, ms) {
+  const frame = (_, ms) => {
     const dt = clamp(ms / 1000, 0.001, 0.05);
     const y = window.scrollY;
     const still = calm();
@@ -368,7 +368,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
         }
       }
     }
-  }
+  };
 
   let stopped = false;
   let building;
@@ -383,7 +383,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     building = setTimeout(buildTitle, 120);
   });
 
-  async function begin() {
+  const begin = async () => {
     try {
       const style = h1 && getComputedStyle(h1);
       const dongleParts = import('./dongle3d');
@@ -422,10 +422,10 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
       stop();
       onFail();
     }
-  }
+  };
 
   // draw everything once before the curtain goes up, so nothing hitches when it first comes into view
-  function rehearse(scene, camera, target) {
+  const rehearse = (scene, camera, target) => {
     const off = [];
     scene.traverse((o) => {
       if (!o.visible) off.push(o);
@@ -435,7 +435,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     for (const o of off) o.visible = false;
-  }
+  };
 
   const lost = (e) => {
     e.preventDefault();
@@ -444,7 +444,7 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
   };
   canvas.addEventListener('webglcontextlost', lost);
 
-  function stop() {
+  const stop = () => {
     if (stopped) return;
     stopped = true;
     gsap.ticker.remove(frame);
@@ -456,10 +456,10 @@ export function startWorld(canvas, { phone, onReady, onFail }) {
     [big, small, s1, s2].forEach((r) => r.dispose());
     renderer.dispose();
     renderer.forceContextLoss(); // a browser allows only a few at a time
-  }
+  };
   if (import.meta.env.DEV) window.__world = { renderer, lens, field, wind, get level() { return level; }, set level(v) { level = v; resize(); } };
   store.wind = wind;
   resize();
   begin();
   return stop;
-}
+};

@@ -15,7 +15,7 @@ const smooth = (a, b, t) => ((t = clamp01((t - a) / (b - a))), t * t * (3 - 2 * 
 const mix = (a, b, t) => a + (b - a) * t;
 
 // a turned part: corners [radius, height, bevel], from the top middle round to the bottom
-function turned(corners, seg = 72) {
+const turned = (corners, seg = 72) => {
   const pts = [];
   corners.forEach(([r, y, b = 0], i) => {
     if (!b) return pts.push(new Vector2(r, y));
@@ -35,9 +35,9 @@ function turned(corners, seg = 72) {
   });
   const g = new LatheGeometry(pts.reverse(), seg);
   return g;
-}
+};
 
-function slab(w, h, r, depth, bevel = 0.006) {
+const slab = (w, h, r, depth, bevel = 0.006) => {
   const s = new Shape();
   const x = w / 2;
   const y = h / 2;
@@ -51,9 +51,9 @@ function slab(w, h, r, depth, bevel = 0.006) {
   s.lineTo(-x, -y + r);
   s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
   return new ExtrudeGeometry(s, { depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 12 });
-}
+};
 
-function boardTexture() {
+const boardTexture = () => {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 640;
@@ -89,7 +89,7 @@ function boardTexture() {
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
   return t;
-}
+};
 
 const outVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const outFrag = /* glsl */ `
@@ -103,7 +103,7 @@ void main(){
   gl_FragColor = vec4(gl_FragColor.rgb, c.a * uOn);
 }`;
 
-export function createDongle(renderer, { onChange }) {
+export const createDongle = (renderer, { onChange }) => {
   const scene = new Scene();
   const pm = new PMREMGenerator(renderer);
   const env = pm.fromScene(new RoomEnvironment(), 0.03);
@@ -231,14 +231,14 @@ export function createDongle(renderer, { onChange }) {
     grab = null;
     stage?.classList.remove('is-held');
   };
-  function bind(el) {
+  const bind = (el) => {
     stage = el.querySelector('[data-dongle-stage]');
     tags = [...el.querySelectorAll('[data-part]')];
     stage.addEventListener('pointerdown', down);
     stage.addEventListener('pointermove', move);
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);
-  }
+  };
 
   const old = new Color();
   const v = new Vector3();
@@ -250,7 +250,7 @@ export function createDongle(renderer, { onChange }) {
   let words = null;
   let arm = 0;
 
-  function draw(w, h) {
+  const draw = (w, h) => {
     if (target.width !== w || target.height !== h) target.setSize(w, h);
     renderer.getClearColor(old);
     const oldA = renderer.getClearAlpha();
@@ -260,7 +260,7 @@ export function createDongle(renderer, { onChange }) {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.setClearColor(old, oldA);
-  }
+  };
 
   // build every shader ahead of time, so its first appearance does not stop the page
   const ready = (async () => {
@@ -319,7 +319,7 @@ export function createDongle(renderer, { onChange }) {
       let tall = Math.max(3.5, mix(3.5, 7.4 / aspect, e));
       if (!flat) {
         // upright, it fills the room between the menu and the words, whatever the screen
-        words ??= stage.querySelector('.dongle__text');
+        words ??= stage.querySelector('[data-dongle-text]');
         const from = 84;
         const room = Math.max(120, words.offsetTop - 18 - from);
         tall = (mix(2.7, 5.5, smooth(0, 0.7, e)) * r.height) / room;
@@ -362,4 +362,4 @@ export function createDongle(renderer, { onChange }) {
       stage.removeEventListener('pointercancel', up);
     },
   };
-}
+};

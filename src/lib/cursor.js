@@ -1,11 +1,23 @@
 // A ring that trails the cursor and says what a thing does, and buttons that lean towards it.
 import { gsap } from 'gsap';
 
-export function startCursor() {
+// data-ring says what the ring looks like: '' hidden, 'on' a plain ring, 'link' a bigger and paler one,
+// 'label' a small tag hanging under the pointer
+const RING = 'group/ring pointer-events-none fixed top-0 left-0 z-70 [html:has(dialog[open])_&]:hidden';
+const CIRCLE = [
+  'absolute grid size-[38px] -translate-1/2 scale-40 place-items-center overflow-hidden rounded-full border-[1.5px] border-white/90 text-center text-[15px] leading-[1.05] font-[650] text-transparent opacity-0',
+  '[transition:opacity_0.3s,translate_0.5s_var(--ease-soft),scale_0.5s_var(--ease-soft),width_0.5s_var(--ease-soft),height_0.5s_var(--ease-soft),background-color_0.3s,color_0.2s]',
+  'group-data-[ring=on]/ring:scale-100 group-data-[ring=on]/ring:opacity-100',
+  'group-data-[ring=link]/ring:scale-150 group-data-[ring=link]/ring:opacity-60',
+  'group-data-[ring=label]/ring:h-9 group-data-[ring=label]/ring:w-[74px] group-data-[ring=label]/ring:translate-y-6 group-data-[ring=label]/ring:scale-100 group-data-[ring=label]/ring:border-transparent group-data-[ring=label]/ring:bg-tint group-data-[ring=label]/ring:pb-0.5 group-data-[ring=label]/ring:text-ink group-data-[ring=label]/ring:opacity-100',
+].join(' ');
+
+export const startCursor = () => {
   const ring = document.createElement('div');
-  ring.className = 'cursor';
+  ring.className = RING;
+  ring.dataset.ring = '';
   ring.setAttribute('aria-hidden', 'true');
-  ring.innerHTML = '<span></span>';
+  ring.innerHTML = `<span class="${CIRCLE}"></span>`;
   document.body.append(ring);
   const text = ring.firstChild;
   const x = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' });
@@ -21,10 +33,10 @@ export function startCursor() {
   const read = (el) => {
     const t = el?.closest?.('a, button, input, textarea, [data-cursor]');
     const label = t?.dataset.cursor || '';
-    const next = !t ? 'on' : label ? 'on has-label' : t.matches('input, textarea') ? '' : 'on is-link';
+    const next = !t ? 'on' : label ? 'label' : t.matches('input, textarea') ? '' : 'link';
     if (next + label !== state) {
       state = next + label;
-      ring.className = `cursor ${next}`;
+      ring.dataset.ring = next;
       if (label) text.textContent = label;
     }
   };
@@ -55,7 +67,7 @@ export function startCursor() {
     }
   };
   const out = () => {
-    ring.className = 'cursor';
+    ring.dataset.ring = '';
     state = '';
     last = null;
     release();
@@ -70,4 +82,4 @@ export function startCursor() {
     document.documentElement.removeEventListener('pointerleave', out);
     ring.remove();
   };
-}
+};

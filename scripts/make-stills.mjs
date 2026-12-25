@@ -64,7 +64,7 @@ try {
   await sleep(6500);
 
   if (mode === 'share') {
-    await css('header, .stalk, .cursor, .hero__cta { display: none !important }');
+    await css('header, [data-stalk], [data-ring], [data-hero-cta] { display: none !important }');
     await sleep(300);
     await save('public/images/og.jpg', 'jpeg', 86);
     // the banner: one view cut into five, a season each
@@ -74,11 +74,11 @@ try {
     console.log('docs/seasons.webp');
   } else {
     // only the field: no page, no letters; the size change makes the letters go
-    await css('body * { visibility: hidden !important } .backdrop__gl { visibility: visible !important } h1 { display: none !important }');
-    await run(`document.querySelectorAll('h1 [data-word]').forEach(e=>e.removeAttribute('data-word'));document.querySelector('.backdrop').style.width='calc(100% - 2px)'`);
+    await css('body * { visibility: hidden !important } [data-backdrop-gl] { visibility: visible !important } h1 { display: none !important }');
+    await run(`document.querySelectorAll('h1 [data-word]').forEach(e=>e.removeAttribute('data-word'));document.querySelector('[data-backdrop]').style.width='calc(100% - 2px)'`);
     await sleep(700);
     const grow = (k) => run(`__world.field.rice.uGrow.value=${k};__world.level=0`);
-    await run(`document.querySelector('.backdrop').style.width='';__world.level=0;__store.still=true`);
+    await run(`document.querySelector('[data-backdrop]').style.width='';__world.level=0;__store.still=true`);
     await sleep(700);
     for (const [i, name] of ['monsoon', 'green', 'flowering', 'ripe', 'harvest'].entries()) {
       await run(`__store.seasonTarget=${i}`);

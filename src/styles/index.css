@@ -1,0 +1,51 @@
+/* Tailwind's settings, not a place for styles: those are utility classes next to the markup they belong to. */
+@import 'tailwindcss' source('..');
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@source '../../index.html';
+
+@theme {
+  --spacing: 4px; /* the root font size is 17px, so spacing is counted in pixels and not in rem */
+  --spacing-edge: clamp(20px, 5vw, 88px); /* the page's side gutter: px-edge, left-edge … */
+
+  --breakpoint-*: initial;
+  --breakpoint-xs: 346px;
+  --breakpoint-sm: 701px;
+  --breakpoint-lg: 901px; /* from here on the projects hang on one long line, see measure() in lib/scroll.js */
+
+  --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink: #14201a;
+  --color-body: #2b372f;
+  --color-muted: #47534b;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 0.3s;
+  --default-transition-timing-function: ease;
+}
+
+/* these two change with the season: hooks/useSeasonClock.js writes --accent and --tint on <html> */
+@theme inline {
+  --color-accent: rgb(var(--accent));
+  --color-tint: rgb(var(--tint));
+}
+
+/* what the page is doing, as classes that the scripts put on <html> or on a section */
+@custom-variant past-hero (.past-hero &);
+@custom-variant past-first (.past-first &);
+@custom-variant hanging (.is-hanging &);
+@custom-variant rail (&:is(.is-rail, .is-rail *));
+@custom-variant tall (@media (min-height: 521px));
+@custom-variant short (@media (max-height: 520px));
+@custom-variant upright (&:is(.is-upright, .is-upright *));
+@custom-variant gl (.gl &);
+@custom-variant no-gl (.no-gl &);
+
+@layer base {
+  :focus-visible {
+    @apply rounded-[6px] outline-[2.5px] outline-offset-4 outline-accent;
+  }
+  /* headings and messages only get the focus from a jump, not from the Tab key */
+  [tabindex='-1']:focus-visible {
+    @apply outline-none;
+  }
+}

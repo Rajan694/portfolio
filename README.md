@@ -55,7 +55,7 @@ For production:
 
 ```bash
 npm run build
-npm start
+node --env-file-if-exists=.env server/index.js
 ```
 
 The site runs on <http://localhost:8787>; set `PORT` to change it. It serves the last build, so changes show up there only after another `npm run build`.
@@ -78,21 +78,33 @@ Everything lives in `.env`. See [`.env.example`](.env.example) for the full list
 
 ```
 src/
-  data.js           all the text: roles, projects, about
-  seasons.js        the five seasons: page colours, and how the rice looks in each
-  scroll.js         smooth scroll, and the map from scroll position to season and camera
-  cursor.js         the ring that trails the cursor, and buttons that lean towards it
-  sound.js          the sound of each season, and the fades between them
-  stage/world.js    the canvas: camera, mist, quality steps, and the frame loop
-  stage/wind.js     the wind simulation
-  stage/field.js    painted distance, ground, water and rice
-  stage/title.js    the name standing in the field
-  stage/air.js      rain, seeds, petals, leaves, straw and the cursor's trail
-  stage/branch.js   the mango branch in the corner
-  stage/cloth.js    project screenshots on the line
-  stage/dongle3d.js the dongle model
-  stage/kite.js     the harvest kite
-  ui/               React sections, header and backdrop
+  App.jsx           the page: backdrop, header, sections
+  sections/         one folder per part of the page: hero, intro, work, projects, about, contact
+  components/
+    icons/          every svg drawing, one per file
+    layout/         what stays on screen: backdrop, header with the sidebar, stalk
+    ui/             the pieces that the sections share: Button, TextLink, Reveal, Rise, Mist, Drawer …
+  hooks/            season clock, live field, phone crop, pointer wind, store
+  content/
+    data.js         all the text: roles, projects, about
+    navigation.js   the links in the sidebar and on the stalk
+    seasons.js      the five seasons: page colours, and how the rice looks in each
+  lib/
+    scroll.js       smooth scroll, and the map from scroll position to season and camera
+    cursor.js       the ring that trails the cursor, and buttons that lean towards it
+    sound.js        the sound of each season, and the fades between them
+    store.js        the values that the page and the live field share
+  stage/            the live field in three.js
+    world.js        the canvas: camera, mist, quality steps, and the frame loop
+    wind.js         the wind simulation
+    field.js        painted distance, ground, water and rice
+    title.js        the name standing in the field
+    air.js          rain, seeds, petals, leaves, straw and the cursor's trail
+    branch.js       the mango branch in the corner
+    cloth.js        project screenshots on the line
+    dongle3d.js     the dongle model
+    kite.js         the harvest kite
+  styles/index.css  Tailwind's settings: colours, breakpoints and the page's own variants
 server/index.js     Express server and the contact form
 scripts/
   dev.mjs           runs the page and the server together, and watches both
@@ -101,6 +113,13 @@ scripts/
   make-stills.mjs   photographs the live field for the first paint and the share image
   remove-watermark.mjs  removes the Gemini sparkle from the source paintings
 ```
+
+`components/icons`, `components/layout`, `components/ui`, `content`, `hooks`, `lib` and `sections` each have an `index.js` that exports what the other folders use, so import from the folder: `import { Button, Rise } from '@/components/ui'`. Two exceptions:
+
+- Files in the same folder import each other directly (`./CornerButton`), or the imports would go round in a circle.
+- `scroll.js`, `cursor.js`, `sound.js` and `motionFeatures.js` in `lib/`, and everything in `stage/`, load after the page is up. Import those from their own file; in an `index.js` they would join the first download.
+
+Styles are Tailwind classes in the components. `@/` in an import means `src/`.
 
 ### Changing the look
 
